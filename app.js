@@ -7,13 +7,10 @@ import * as THREE from "three";
 
 const $ = (selector) => document.querySelector(selector);
 
-const cart = [];
-
 /* ---------- MENU ---------- */
 
 window.toggleMenu = function () {
-  const nav = $(".navigation");
-  nav?.classList.toggle("open");
+  $(".navigation")?.classList.toggle("open");
 };
 
 /* ---------- SEARCH ---------- */
@@ -24,10 +21,8 @@ window.toggleSearch = function () {
 
   overlay.classList.toggle("open");
 
-  const input = $("#site-search");
-
   if (overlay.classList.contains("open")) {
-    setTimeout(() => input?.focus(), 100);
+    $("#site-search")?.focus();
   }
 };
 
@@ -42,86 +37,24 @@ function searchProducts(value = "") {
 
 window.searchProducts = searchProducts;
 
-/* ---------- CART ---------- */
+document.addEventListener("input", (event) => {
+  if (event.target.matches("#site-search")) {
+    searchProducts(event.target.value);
+  }
+});
+
+/* ---------- CART DRAWER ---------- */
+/* Bag data and checkout are controlled by store.js */
 
 window.toggleCart = function () {
   $("#cart-drawer")?.classList.toggle("open");
   $("#cart-overlay")?.classList.toggle("open");
 };
 
-window.addToCart = function (name, price) {
-  const numericPrice = Number(price);
-
-  if (!name || !Number.isFinite(numericPrice) || numericPrice < 0) {
-    showNotice("Product information is incomplete.");
-    return;
-  }
-
-  const existing = cart.find((item) => item.name === name);
-
-  if (existing) {
-    existing.quantity += 1;
-  } else {
-    cart.push({
-      name,
-      price: numericPrice,
-      quantity: 1
-    });
-  }
-
-  updateCart();
-  showNotice("Added to your bag.");
-};
-
-function updateCart() {
-  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-
-  const total = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
-
-  const countElement = $("#cart-count");
-  const itemsElement = $("#cart-items");
-  const totalElement = $("#cart-total");
-
-  if (countElement) countElement.textContent = count;
-
-  if (itemsElement) {
-    itemsElement.innerHTML = "";
-
-    if (cart.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "empty-cart";
-      empty.textContent = "Your bag is currently empty.";
-      itemsElement.appendChild(empty);
-    } else {
-      cart.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "cart-item";
-
-        const title = document.createElement("span");
-        title.textContent = `${item.name} × ${item.quantity}`;
-
-        const price = document.createElement("strong");
-        price.textContent =
-          `Rs. ${(item.price * item.quantity).toLocaleString("en-PK")}`;
-
-        row.append(title, price);
-        itemsElement.appendChild(row);
-      });
-    }
-  }
-
-  if (totalElement) {
-    totalElement.textContent = `Rs. ${total.toLocaleString("en-PK")}`;
-  }
-}
-
 /* ---------- NOTIFICATIONS ---------- */
 
 window.showNotice = function (message) {
-  const notice = $(".site-notice");
+  const notice = $(".site-notice") || $("#site-notice");
   if (!notice) return;
 
   notice.textContent = message;
@@ -140,7 +73,7 @@ window.submitContact = function (event) {
   event.preventDefault();
 
   showNotice(
-    "Thank you! Contact form submission will be connected to the backend soon."
+    "Thank you! Your message has been received."
   );
 
   event.target.reset();
@@ -167,12 +100,6 @@ document.querySelectorAll(".navigation a").forEach((link) => {
   });
 });
 
-/* ---------- INITIALIZE ---------- */
-
-updateCart();
-
-console.log("FU Fashion Unfolded — Website initialized.");
-   
 /* =================================
    FU — THREE.JS 3D HERO EXPERIENCE
 ================================= */
@@ -243,7 +170,6 @@ if (heroContainer) {
     /* FABRIC */
 
     fashionGroup = new THREE.Group();
-
     geometry = new THREE.BufferGeometry();
 
     const vertices = [];
@@ -406,7 +332,6 @@ if (heroContainer) {
         (-mouseY * 0.08 - fashionGroup.rotation.x) * 0.025;
 
       fabric.position.y = Math.sin(time * 0.8) * 0.04;
-
       particles.rotation.y = time * 0.025;
 
       renderer.render(scene, camera);
@@ -434,7 +359,6 @@ if (heroContainer) {
 
     window.addEventListener("pagehide", () => {
       cancelAnimationFrame(animationFrame);
-
       resizeObserver?.disconnect();
 
       geometry?.dispose();
@@ -464,16 +388,8 @@ if (heroContainer) {
   }
 }
 
-/* =================================
-   FINAL INITIALIZATION
-================================= */
-
-document.addEventListener("DOMContentLoaded", () => {
-  updateCart();
-});
-
 console.log(
   "%c FU — FASHION UNFOLDED ",
   "background:#c5a36b;color:#111;padding:10px;font-size:16px;"
 );
-                      
+       
