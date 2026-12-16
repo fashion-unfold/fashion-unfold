@@ -20,59 +20,6 @@
     }
   }
   </script>
-
-  <!-- Compatibility fixes for existing app.js and style.css -->
-  <style>
-    .cart-drawer.active {
-      right: 0;
-    }
-
-    .cart-overlay.active {
-      display: block;
-    }
-
-    .search-overlay.active {
-      display: flex;
-    }
-
-    .search-panel {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      width: 100%;
-      padding: 18px 6%;
-      background: #191814;
-      border-bottom: 1px solid rgba(197,163,107,.25);
-      z-index: 150;
-      gap: 12px;
-    }
-
-    .search-panel.active {
-      display: flex;
-    }
-
-    .search-panel input {
-      flex: 1;
-      min-width: 0;
-      padding: 12px;
-      background: #11110f;
-      color: #f2eee5;
-      border: 1px solid rgba(197,163,107,.25);
-      outline: none;
-    }
-
-    .search-panel button {
-      background: transparent;
-      color: #f2eee5;
-      border: 0;
-      padding: 8px 12px;
-    }
-
-    .search-panel input:focus {
-      border-color: #c5a36b;
-    }
-  </style>
 </head>
 
 <body>
@@ -81,6 +28,7 @@
     Complimentary delivery on orders above Rs. 10,000
   </div>
 
+  <!-- HEADER -->
   <header class="header">
     <a href="#home" class="logo">
       FU<span>.</span>
@@ -96,18 +44,14 @@
     </nav>
 
     <div class="header-actions">
-      <button type="button" aria-label="Open search panel" onclick="toggleSearchPanel()">⌕</button>
-      <a href="#contact">Account</a>
-      <button type="button" onclick="toggleCart()">Bag <span id="cart-count">0</span></button>
+      <button type="button" aria-label="Open search" onclick="toggleSearch()">⌕</button>
+      <a href="#contact">Contact</a>
+      <button type="button" onclick="toggleCart()">
+        Bag <span id="cart-count">0</span>
+      </button>
       <button type="button" class="menu-toggle" onclick="toggleMenu()" aria-label="Toggle menu">☰</button>
     </div>
   </header>
-
-  <!-- HEADER SEARCH: SEPARATE FROM FULL-SCREEN SEARCH -->
-  <div class="search-panel" id="search-panel">
-    <input id="search-input" type="search" placeholder="Search shawls, suits..." oninput="searchProducts(this.value)">
-    <button type="button" onclick="toggleSearchPanel()" aria-label="Close search panel">✕</button>
-  </div>
 
   <main>
 
@@ -138,7 +82,7 @@
       <p>Thoughtfully selected shawls and suits, created for moments that matter.</p>
     </section>
 
-    <!-- CATEGORY SECTION -->
+    <!-- CATEGORIES -->
     <section class="category-section section" id="categories">
       <div class="section-heading">
         <div>
@@ -149,7 +93,7 @@
 
       <div class="category-grid">
 
-        <a href="#men" class="category-card men-card">
+        <a href="#products" class="category-card men-card">
           <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&q=85" alt="Men's fashion">
           <div>
             <span>01 / MEN</span>
@@ -158,7 +102,7 @@
           </div>
         </a>
 
-        <a href="#women" class="category-card women-card">
+        <a href="#products" class="category-card women-card">
           <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&q=85" alt="Women's fashion">
           <div>
             <span>02 / WOMEN</span>
@@ -167,7 +111,7 @@
           </div>
         </a>
 
-        <a href="#shawls" class="category-card">
+        <a href="#products" class="category-card">
           <img src="https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=900&q=85" alt="Luxury textile">
           <div>
             <span>03 / HERITAGE</span>
@@ -176,7 +120,7 @@
           </div>
         </a>
 
-        <a href="#suits" class="category-card">
+        <a href="#products" class="category-card">
           <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=900&q=85" alt="Fashion clothing">
           <div>
             <span>04 / SIGNATURE</span>
@@ -216,110 +160,19 @@
       </div>
     </section>
 
-    <!-- PRODUCT COLLECTIONS -->
+    <!-- LIVE DATABASE COLLECTION -->
     <section class="collection-section" id="collections">
 
       <div class="section-heading">
         <span class="eyebrow">THE FU COLLECTION</span>
         <h2>Collections That <em>Speak Elegance</em></h2>
-        <p>Explore timeless pieces crafted for every occasion.</p>
+        <p>Explore timeless shawls and suits from FU.</p>
       </div>
 
-      <div class="collection-tabs">
-        <a href="#shawls">Shawls</a>
-        <a href="#suits">Suits</a>
-        <a href="#traditional">Traditional</a>
-        <a href="#western">Western / Fusion</a>
+      <div id="products" aria-live="polite">
+        <p class="products-loading">Loading FU collection...</p>
       </div>
 
-      <div id="products">
-
-        <!-- SHAWLS -->
-        <div class="product-grid" id="shawls">
-
-          <article class="product-card">
-            <div class="product-image">
-              <img src="https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=800&q=85" alt="Premium shawl">
-              <span class="product-tag">NEW ARRIVAL</span>
-            </div>
-            <div class="product-info">
-              <span class="product-category">MEN'S SHAWL</span>
-              <h3>Heritage Wool Shawl</h3>
-              <p>Rs. 8,500</p>
-              <button type="button" class="add-to-cart" onclick="addToCart('Heritage Wool Shawl',8500)">Add to Bag</button>
-            </div>
-          </article>
-
-          <article class="product-card">
-            <div class="product-image">
-              <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=85" alt="Elegant women's shawl">
-              <span class="product-tag">BEST SELLER</span>
-            </div>
-            <div class="product-info">
-              <span class="product-category">WOMEN'S SHAWL</span>
-              <h3>Royal Pashmina Shawl</h3>
-              <p>Rs. 9,500</p>
-              <button type="button" class="add-to-cart" onclick="addToCart('Royal Pashmina Shawl',9500)">Add to Bag</button>
-            </div>
-          </article>
-
-          <article class="product-card">
-            <div class="product-image">
-              <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=85" alt="Luxury fabric">
-            </div>
-            <div class="product-info">
-              <span class="product-category">PREMIUM SHAWL</span>
-              <h3>Moonlight Silk Shawl</h3>
-              <p>Rs. 7,800</p>
-              <button type="button" class="add-to-cart" onclick="addToCart('Moonlight Silk Shawl',7800)">Add to Bag</button>
-            </div>
-          </article>
-
-        </div>
-
-        <!-- SUITS -->
-        <div class="product-grid" id="suits">
-
-          <article class="product-card">
-            <div class="product-image">
-              <img src="https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=800&q=85" alt="Men's formal suit">
-              <span class="product-tag">FEATURED</span>
-            </div>
-            <div class="product-info">
-              <span class="product-category">MEN'S SUIT</span>
-              <h3>Classic Formal Suit</h3>
-              <p>Rs. 11,000</p>
-              <button type="button" class="add-to-cart" onclick="addToCart('Classic Formal Suit',11000)">Add to Bag</button>
-            </div>
-          </article>
-
-          <article class="product-card">
-            <div class="product-image">
-              <img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=85" alt="Women's traditional outfit">
-            </div>
-            <div class="product-info">
-              <span class="product-category">WOMEN'S SUIT</span>
-              <h3>Royal Velvet Suit</h3>
-              <p>Rs. 11,000</p>
-              <button type="button" class="add-to-cart" onclick="addToCart('Royal Velvet Suit',11000)">Add to Bag</button>
-            </div>
-          </article>
-
-          <article class="product-card">
-            <div class="product-image">
-              <img src="https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=800&q=85" alt="Women's elegant suit">
-              <span class="product-tag">NEW</span>
-            </div>
-            <div class="product-info">
-              <span class="product-category">WOMEN'S SUIT</span>
-              <h3>Signature Embroidered Suit</h3>
-              <p>Rs. 12,500</p>
-              <button type="button" class="add-to-cart" onclick="addToCart('Signature Embroidered Suit',12500)">Add to Bag</button>
-            </div>
-          </article>
-
-        </div>
-      </div>
     </section>
 
     <!-- TRADITIONAL -->
@@ -332,11 +185,11 @@
         <span class="eyebrow">TIMELESS HERITAGE</span>
         <h2>Traditional <em>Elegance</em></h2>
         <p>Classic designs, rich textures and timeless styles inspired by our heritage.</p>
-        <a class="text-link" href="#collections">EXPLORE COLLECTION <span>↗</span></a>
+        <a class="text-link" href="#products">EXPLORE COLLECTION <span>↗</span></a>
       </div>
     </section>
 
-    <!-- WESTERN -->
+    <!-- WESTERN / FUSION -->
     <section class="editorial-section reverse" id="western">
       <div class="editorial-image">
         <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000&q=85" alt="Modern fashion">
@@ -346,7 +199,7 @@
         <span class="eyebrow">A MODERN EXPRESSION</span>
         <h2>Western & <em>Fusion</em></h2>
         <p>A contemporary take on fashion, designed for effortless everyday elegance.</p>
-        <a class="text-link" href="#collections">DISCOVER THE STYLE <span>↗</span></a>
+        <a class="text-link" href="#products">DISCOVER THE STYLE <span>↗</span></a>
       </div>
     </section>
 
@@ -370,7 +223,9 @@
         <span class="eyebrow">A NEW WAY TO EXPLORE</span>
         <h2>Virtual Dressing <em>Atelier</em></h2>
         <p>Explore outfit combinations in our upcoming virtual styling experience.</p>
-        <button type="button" class="gold-button" onclick="showNotice('Virtual Dressing Atelier is coming soon.')">EXPLORE ATELIER</button>
+        <button type="button" class="gold-button" onclick="showNotice('Virtual Dressing Atelier is coming soon.')">
+          EXPLORE ATELIER
+        </button>
       </div>
     </section>
 
@@ -404,10 +259,12 @@
         <h3>Delivery Across Pakistan</h3>
         <p>Cash on Delivery available nationwide.</p>
       </div>
+
       <div>
         <h3>Free Delivery</h3>
         <p>On orders above Rs. 10,000.</p>
       </div>
+
       <div>
         <h3>Easy Exchange</h3>
         <p>Exchange support according to our policy.</p>
@@ -458,10 +315,11 @@
   </footer>
 
   <!-- CART OVERLAY -->
-  <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+  <div class="cart-overlay" id="cart-overlay"></div>
 
   <!-- CART DRAWER -->
   <aside class="cart-drawer" id="cart-drawer">
+
     <div class="cart-header">
       <h2>Your Bag</h2>
       <button type="button" onclick="toggleCart()" aria-label="Close cart">×</button>
@@ -477,17 +335,21 @@
         <strong id="cart-total">Rs. 0</strong>
       </div>
 
-      <button type="button" class="gold-button" onclick="showNotice('Checkout will be enabled after store setup.')">PROCEED TO CHECKOUT</button>
+      <button type="button" class="gold-button">
+        PROCEED TO CHECKOUT
+      </button>
+
       <p>Delivery charges calculated at checkout.</p>
     </div>
+
   </aside>
 
-  <!-- FULL-SCREEN SEARCH OVERLAY -->
+  <!-- SEARCH OVERLAY -->
   <div class="search-overlay" id="search-overlay">
     <div class="search-box">
       <button type="button" class="search-close" onclick="toggleSearch()" aria-label="Close search">×</button>
       <span class="eyebrow">WHAT ARE YOU LOOKING FOR?</span>
-      <input id="site-search" type="search" placeholder="Search shawls and suits..." oninput="searchProducts(this.value)">
+      <input id="site-search" type="search" placeholder="Search shawls and suits...">
       <div id="search-results"></div>
     </div>
   </div>
@@ -495,23 +357,10 @@
   <!-- NOTICE -->
   <div class="site-notice" id="site-notice" role="status" aria-live="polite"></div>
 
-  <!-- Separate header search panel controller -->
-  <script>
-    window.toggleSearchPanel = function () {
-      const panel = document.getElementById("search-panel");
-      if (!panel) return;
-
-      panel.classList.toggle("active");
-
-      if (panel.classList.contains("active")) {
-        document.getElementById("search-input")?.focus();
-      }
-    };
-  </script>
-<div id="products"></div>
   <!-- MAIN APP -->
   <script type="module" src="app.js"></script>
   <script type="module" src="store.js"></script>
+
 </body>
-                </html>
-        
+  </html>
+  
