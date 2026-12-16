@@ -950,3 +950,7 @@ img {
     font-size: 18px;
   }
 }
+/* FIX: Keep product details popup hidden until opened */
+.fu-modal-backdrop[hidden] {
+  display: none !important;
+}
