@@ -1,72 +1,48 @@
 import * as THREE from "three";
 
-/* =====================================
+/* =================================
    FU — FASHION UNFOLDED
-   COMPLETE WEBSITE JAVASCRIPT
-===================================== */
+   MAIN FUNCTIONALITY
+================================= */
 
 const $ = (selector) => document.querySelector(selector);
 
 const cart = [];
 
-/* =====================================
-   MOBILE NAVIGATION
-===================================== */
+/* ---------- MENU ---------- */
 
 window.toggleMenu = function () {
-  $(".navigation")?.classList.toggle("open");
+  const nav = $(".navigation");
+  nav?.classList.toggle("open");
 };
 
-document.querySelectorAll(".navigation a").forEach(link => {
-  link.addEventListener("click", () => {
-    $(".navigation")?.classList.remove("open");
-  });
-});
-
-/* =====================================
-   SEARCH SYSTEM
-===================================== */
+/* ---------- SEARCH ---------- */
 
 window.toggleSearch = function () {
   const overlay = $("#search-overlay");
-
   if (!overlay) return;
 
   overlay.classList.toggle("open");
 
+  const input = $("#site-search");
+
   if (overlay.classList.contains("open")) {
-    setTimeout(() => $("#site-search")?.focus(), 100);
+    setTimeout(() => input?.focus(), 100);
   }
 };
 
-window.searchProducts = function (value) {
+function searchProducts(value = "") {
   const query = value.trim().toLowerCase();
 
-  document.querySelectorAll(".product-card").forEach(card => {
-    const productText = card.textContent.toLowerCase();
-
-    card.style.display =
-      productText.includes(query) ? "" : "none";
+  document.querySelectorAll(".product-card").forEach((card) => {
+    const text = card.textContent.toLowerCase();
+    card.style.display = text.includes(query) ? "" : "none";
   });
-};
+}
 
-$("#site-search")?.addEventListener("input", event => {
-  window.searchProducts(event.target.value);
-});
+window.searchProducts = searchProducts;
 
-$("#search-input")?.addEventListener("input", event => {
-  window.searchProducts(event.target.value);
-});
-
-$("#search-overlay")?.addEventListener("click", event => {
-  if (event.target.id === "search-overlay") {
-    event.currentTarget.classList.remove("open");
-  }
-});
-
-/* =====================================
-   SHOPPING CART
-===================================== */
+/* ---------- CART ---------- */
 
 window.toggleCart = function () {
   $("#cart-drawer")?.classList.toggle("open");
@@ -76,15 +52,15 @@ window.toggleCart = function () {
 window.addToCart = function (name, price) {
   const numericPrice = Number(price);
 
-  if (!name || !Number.isFinite(numericPrice)) {
-    window.showNotice("Product information unavailable.");
+  if (!name || !Number.isFinite(numericPrice) || numericPrice < 0) {
+    showNotice("Product information is incomplete.");
     return;
   }
 
-  const existing = cart.find(item => item.name === name);
+  const existing = cart.find((item) => item.name === name);
 
   if (existing) {
-    existing.quantity++;
+    existing.quantity += 1;
   } else {
     cart.push({
       name,
@@ -94,128 +70,135 @@ window.addToCart = function (name, price) {
   }
 
   updateCart();
-
-  window.showNotice("Added to your bag successfully.");
+  showNotice("Added to your bag.");
 };
 
 function updateCart() {
-  const count = cart.reduce(
-    (sum, item) => sum + item.quantity, 0
-  );
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const total = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity, 0
+    (sum, item) => sum + item.price * item.quantity,
+    0
   );
 
   const countElement = $("#cart-count");
   const itemsElement = $("#cart-items");
   const totalElement = $("#cart-total");
 
-  if (countElement) {
-    countElement.textContent = count;
-  }
+  if (countElement) countElement.textContent = count;
 
   if (itemsElement) {
-    itemsElement.replaceChildren();
+    itemsElement.innerHTML = "";
 
     if (cart.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-cart";
       empty.textContent = "Your bag is currently empty.";
       itemsElement.appendChild(empty);
+    } else {
+      cart.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "cart-item";
+
+        const title = document.createElement("span");
+        title.textContent = `${item.name} × ${item.quantity}`;
+
+        const price = document.createElement("strong");
+        price.textContent =
+          `Rs. ${(item.price * item.quantity).toLocaleString("en-PK")}`;
+
+        row.append(title, price);
+        itemsElement.appendChild(row);
+      });
     }
-
-    cart.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "cart-item";
-
-      const title = document.createElement("span");
-      title.textContent =
-        `${item.name} × ${item.quantity}`;
-
-      const price = document.createElement("strong");
-      price.textContent =
-        `Rs. ${(item.price * item.quantity).toLocaleString("en-PK")}`;
-
-      row.append(title, price);
-      itemsElement.appendChild(row);
-    });
   }
 
   if (totalElement) {
-    totalElement.textContent =
-      `Rs. ${total.toLocaleString("en-PK")}`;
+    totalElement.textContent = `Rs. ${total.toLocaleString("en-PK")}`;
   }
 }
+
+/* ---------- NOTIFICATIONS ---------- */
+
+window.showNotice = function (message) {
+  const notice = $(".site-notice");
+  if (!notice) return;
+
+  notice.textContent = message;
+  notice.classList.add("show");
+
+  window.clearTimeout(notice.hideTimer);
+
+  notice.hideTimer = window.setTimeout(() => {
+    notice.classList.remove("show");
+  }, 2800);
+};
+
+/* ---------- CONTACT FORM ---------- */
+
+window.submitContact = function (event) {
+  event.preventDefault();
+
+  showNotice(
+    "Thank you! Contact form submission will be connected to the backend soon."
+  );
+
+  event.target.reset();
+};
+
+/* ---------- CLOSE OVERLAYS ---------- */
 
 $("#cart-overlay")?.addEventListener("click", () => {
   $("#cart-drawer")?.classList.remove("open");
   $("#cart-overlay")?.classList.remove("open");
 });
 
-/* =====================================
-   NOTIFICATION SYSTEM
-===================================== */
+$("#search-overlay")?.addEventListener("click", (event) => {
+  if (event.target.id === "search-overlay") {
+    event.currentTarget.classList.remove("open");
+  }
+});
 
-window.showNotice = function (message) {
-  const notice = $(".site-notice");
+/* ---------- NAVIGATION ---------- */
 
-  if (!notice) return;
+document.querySelectorAll(".navigation a").forEach((link) => {
+  link.addEventListener("click", () => {
+    $(".navigation")?.classList.remove("open");
+  });
+});
 
-  notice.textContent = message;
-  notice.classList.add("show");
-
-  clearTimeout(notice.hideTimer);
-
-  notice.hideTimer = setTimeout(() => {
-    notice.classList.remove("show");
-  }, 2800);
-};
-
-/* =====================================
-   CONTACT FORM
-===================================== */
-
-window.submitContact = function (event) {
-  event.preventDefault();
-
-  window.showNotice(
-    "Thank you! Contact form backend setup is pending."
-  );
-
-  event.target.reset();
-};
-
-/* =====================================
-   INITIALIZE CART
-===================================== */
+/* ---------- INITIALIZE ---------- */
 
 updateCart();
 
-console.log("FU Website Core Loaded.");
-  
-/* =====================================
+console.log("FU Fashion Unfolded — Website initialized.");
+   
+/* =================================
    FU — THREE.JS 3D HERO EXPERIENCE
-===================================== */
+================================= */
 
 const heroContainer = document.getElementById("hero-3d");
 
 if (heroContainer) {
   let renderer;
-  let scene;
-  let camera;
-  let fashionGroup;
-  let fabric;
-  let animationFrame;
   let resizeObserver;
+  let animationFrame;
+
+  let geometry;
+  let particleGeometry;
+  let fabric;
+  let particles;
+  let fashionGroup;
 
   try {
-    scene = new THREE.Scene();
+    const scene = new THREE.Scene();
 
-    camera = new THREE.PerspectiveCamera(
+    const width = heroContainer.clientWidth || 1;
+    const height = heroContainer.clientHeight || 1;
+
+    const camera = new THREE.PerspectiveCamera(
       45,
-      heroContainer.clientWidth /
-        Math.max(heroContainer.clientHeight, 1),
+      width / height,
       0.1,
       100
     );
@@ -228,57 +211,57 @@ if (heroContainer) {
     });
 
     renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, 1.5)
+      Math.min(window.devicePixelRatio || 1, 1.5)
     );
 
-    renderer.setSize(
-      heroContainer.clientWidth,
-      heroContainer.clientHeight
-    );
-
+    renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     heroContainer.appendChild(renderer.domElement);
 
     /* LIGHTING */
 
-    scene.add(
-      new THREE.AmbientLight(0xffffff, 1.8)
-    );
+    scene.add(new THREE.AmbientLight(0xffffff, 2));
 
     const goldLight = new THREE.PointLight(
-      0xc5a36b, 35, 20
+      0xc5a36b,
+      30,
+      20
     );
 
     goldLight.position.set(2, 3, 5);
     scene.add(goldLight);
 
     const sideLight = new THREE.DirectionalLight(
-      0xffffff, 2
+      0xffffff,
+      2
     );
 
     sideLight.position.set(-4, 2, 5);
     scene.add(sideLight);
 
-    /* FABRIC GEOMETRY */
+    /* FABRIC */
 
     fashionGroup = new THREE.Group();
 
-    const width = 3.2;
-    const height = 4.5;
-    const segmentsX = 50;
-    const segmentsY = 60;
+    geometry = new THREE.BufferGeometry();
 
     const vertices = [];
     const indices = [];
+
+    const fabricWidth = 3.2;
+    const fabricHeight = 4.5;
+
+    const segmentsX = 50;
+    const segmentsY = 60;
 
     for (let y = 0; y <= segmentsY; y++) {
       for (let x = 0; x <= segmentsX; x++) {
         const u = x / segmentsX;
         const v = y / segmentsY;
 
-        const px = (u - 0.5) * width;
-        const py = (0.5 - v) * height;
+        const px = (u - 0.5) * fabricWidth;
+        const py = (0.5 - v) * fabricHeight;
 
         const wave =
           Math.sin(u * Math.PI * 8 + v * 4) * 0.12;
@@ -301,8 +284,6 @@ if (heroContainer) {
       }
     }
 
-    const geometry = new THREE.BufferGeometry();
-
     geometry.setAttribute(
       "position",
       new THREE.Float32BufferAttribute(vertices, 3)
@@ -323,17 +304,19 @@ if (heroContainer) {
 
     fashionGroup.add(fabric);
 
-    /* GOLDEN FRAME */
+    /* GOLD FRAME */
 
-    const frameMaterial =
-      new THREE.MeshStandardMaterial({
-        color: 0xc5a36b,
-        metalness: 0.8,
-        roughness: 0.25
-      });
+    const frameMaterial = new THREE.MeshStandardMaterial({
+      color: 0xc5a36b,
+      metalness: 0.8,
+      roughness: 0.25
+    });
 
-    const frameGeometry =
-      new THREE.BoxGeometry(0.035, 4.7, 0.035);
+    const frameGeometry = new THREE.BoxGeometry(
+      0.035,
+      4.7,
+      0.035
+    );
 
     const leftFrame = new THREE.Mesh(
       frameGeometry,
@@ -352,11 +335,12 @@ if (heroContainer) {
 
     scene.add(fashionGroup);
 
-    /* GOLD PARTICLES */
+    /* PARTICLES */
 
+    const particleCount = 100;
     const particlePositions = [];
 
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < particleCount; i++) {
       particlePositions.push(
         (Math.random() - 0.5) * 9,
         (Math.random() - 0.5) * 7,
@@ -364,17 +348,17 @@ if (heroContainer) {
       );
     }
 
-    const particleGeometry =
-      new THREE.BufferGeometry();
+    particleGeometry = new THREE.BufferGeometry();
 
     particleGeometry.setAttribute(
       "position",
       new THREE.Float32BufferAttribute(
-        particlePositions, 3
+        particlePositions,
+        3
       )
     );
 
-    const particles = new THREE.Points(
+    particles = new THREE.Points(
       particleGeometry,
       new THREE.PointsMaterial({
         color: 0xc5a36b,
@@ -386,78 +370,65 @@ if (heroContainer) {
 
     scene.add(particles);
 
-    /* POINTER INTERACTION */
+    /* MOUSE MOVEMENT */
 
     let mouseX = 0;
     let mouseY = 0;
 
-    heroContainer.addEventListener(
-      "pointermove",
-      event => {
-        const rect =
-          heroContainer.getBoundingClientRect();
+    heroContainer.addEventListener("pointermove", (event) => {
+      const rect = heroContainer.getBoundingClientRect();
 
-        mouseX =
-          ((event.clientX - rect.left) /
-            rect.width - 0.5) * 2;
+      mouseX =
+        ((event.clientX - rect.left) / rect.width - 0.5) * 2;
 
-        mouseY =
-          ((event.clientY - rect.top) /
-            rect.height - 0.5) * 2;
-      }
-    );
+      mouseY =
+        ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+    });
 
-    heroContainer.addEventListener(
-      "pointerleave",
-      () => {
-        mouseX = 0;
-        mouseY = 0;
-      }
-    );
+    heroContainer.addEventListener("pointerleave", () => {
+      mouseX = 0;
+      mouseY = 0;
+    });
 
     /* ANIMATION */
 
     const clock = new THREE.Clock();
 
     function animate() {
-      animationFrame =
-        requestAnimationFrame(animate);
+      animationFrame = requestAnimationFrame(animate);
 
       const time = clock.getElapsedTime();
 
       fashionGroup.rotation.y +=
-        (mouseX * 0.18 + 0.2 -
-          fashionGroup.rotation.y) * 0.025;
+        (mouseX * 0.18 - fashionGroup.rotation.y + 0.2) * 0.025;
 
       fashionGroup.rotation.x +=
-        (-mouseY * 0.08 -
-          fashionGroup.rotation.x) * 0.025;
+        (-mouseY * 0.08 - fashionGroup.rotation.x) * 0.025;
 
-      fabric.position.y =
-        Math.sin(time * 0.8) * 0.04;
+      fabric.position.y = Math.sin(time * 0.8) * 0.04;
 
       particles.rotation.y = time * 0.025;
 
       renderer.render(scene, camera);
     }
 
-    animate();
-
     /* RESPONSIVE RESIZE */
 
     resizeObserver = new ResizeObserver(() => {
-      const width = heroContainer.clientWidth;
-      const height = heroContainer.clientHeight;
+      const newWidth = heroContainer.clientWidth;
+      const newHeight = heroContainer.clientHeight;
 
-      if (!width || !height) return;
+      if (!newWidth || !newHeight) return;
 
-      camera.aspect = width / height;
+      camera.aspect = newWidth / newHeight;
       camera.updateProjectionMatrix();
 
-      renderer.setSize(width, height);
+      renderer.setSize(newWidth, newHeight);
     });
 
     resizeObserver.observe(heroContainer);
+
+    if (width && height) animate();
 
     /* CLEANUP */
 
@@ -466,27 +437,43 @@ if (heroContainer) {
 
       resizeObserver?.disconnect();
 
-      geometry.dispose();
-      fabric.material.dispose();
-      frameGeometry.dispose();
-      frameMaterial.dispose();
-      particleGeometry.dispose();
-      particles.material.dispose();
+      geometry?.dispose();
+      particleGeometry?.dispose();
 
-      renderer.dispose();
+      fabric?.material.dispose();
+      particles?.material.dispose();
+
+      fashionGroup?.traverse((object) => {
+        if (object.isMesh) {
+          object.geometry.dispose();
+          object.material.dispose();
+        }
+      });
+
+      renderer?.dispose();
+      renderer?.domElement.remove();
     });
 
-    console.log("FU 3D Experience Loaded.");
+    console.log("FU 3D Fashion Experience Loaded.");
 
   } catch (error) {
-    console.error(
-      "FU 3D Experience Error:", error
-    );
+    console.error("3D experience unavailable:", error);
+
+    renderer?.dispose();
+    renderer?.domElement.remove();
   }
 }
+
+/* =================================
+   FINAL INITIALIZATION
+================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+  updateCart();
+});
 
 console.log(
   "%c FU — FASHION UNFOLDED ",
   "background:#c5a36b;color:#111;padding:10px;font-size:16px;"
 );
-           
+                      
