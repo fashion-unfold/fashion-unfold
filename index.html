@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#100e0c">
-<meta name="description" content="FU Fashion Unfolded — premium shawls and suits. Tradition, woven in elegance."><title>FU — Fashion Unfolded</title>
+<title>FU — Fashion Unfolded | Prototype</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
 :root{--bg:#100e0c;--panel:#191613;--cream:#f2eadc;--muted:#b9ad9b;--gold:#c5a36b;--line:rgba(197,163,107,.24);--wine:#651e2b}
@@ -118,6 +118,8 @@ button,a{cursor:pointer}
 .field textarea{min-height:80px;resize:vertical}
 .full{grid-column:1/-1}
 #adminView{display:none;padding:45px 6%;min-height:80vh;background:#100e0c}
+</style>
+</head>
 .admin-top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
 .admin-layout{display:grid;grid-template-columns:190px 1fr;gap:25px;margin-top:25px}
 .admin-side{border-right:1px solid var(--line);padding-right:15px}
@@ -167,4 +169,197 @@ footer a{cursor:pointer}
  .experience-visual{height:280px}
  .benefits{padding:20px 4%}
  #productView,#collectionView{padding:35px 5%}
- .gallery-main{he
+ .gallery-main{height:330px}
+ .stat-grid{grid-template-columns:1fr 1fr}
+}
+
+</style>
+</head>
+<body>
+<div class="promo">Complimentary delivery on orders above Rs. 10,000 · Across Pakistan</div>
+
+<div class="promo">Complimentary delivery above Rs. 10,000 · Cash on delivery across Pakistan</div>
+<header>
+  <a class="logo" href="#" onclick="FU.home();return false">FU<small>FASHION UNFOLD</small></a>
+  <nav class="nav-links" id="mainNav">
+    <a href="#" onclick="FU.home();return false">Home</a>
+    <a href="#" onclick="FU.collection('Men');return false">Men</a>
+    <a href="#" onclick="FU.collection('Women');return false">Women</a>
+    <a href="#" onclick="FU.collection('Traditional');return false">Traditional</a>
+    <a href="#" onclick="FU.collection('Western');return false">Western</a>
+  </nav>
+  <div class="head-actions">
+    <button onclick="FU.openCart()">Bag (<span id="bagCount">0</span>)</button>
+  </div>
+  <button class="menu-btn" onclick="document.getElementById('mainNav').classList.toggle('open')">☰</button>
+</header>
+
+
+<main id="homeView">
+<section class="hero" id="home">
+  <div class="hero-copy">
+    <div class="eyebrow">The Art of Dressing · Est. FU</div>
+    <h1>Beyond<br>the <em>Ordinary.</em></h1>
+    <p>Where timeless heritage meets modern elegance. Discover statement shawls and refined suits, selected for the way you unfold your style.</p>
+    <a class="btn gold" href="#" onclick="FU.collection('All');return false">Explore Collection <span>↗</span></a>
+  </div>
+  <div class="hero-note">Tradition, woven in elegance</div>
+</section>
+<div class="benefits">
+  <div class="benefit"><strong>Premium Selection</strong><span>Quality in every detail</span></div>
+  <div class="benefit"><strong>Free Delivery</strong><span>On orders above Rs. 10,000</span></div>
+  <div class="benefit"><strong>Easy Exchange</strong><span>Shop with confidence</span></div>
+  <div class="benefit"><strong>Cash on Delivery</strong><span>Across Pakistan</span></div>
+</div>
+<section id="categories">
+  <div class="section-head"><div class="eyebrow">Discover FU</div><h2>Shop by Collection</h2><p>Pieces that carry tradition forward, with a modern point of view.</p></div>
+  <div class="category-grid">
+    <a class="category" onclick="FU.collection('Men')"><span class="cat-num">01</span><div class="cat-content"><small>For him</small><h3>Men</h3><span>Explore collection ↗</span></div></a>
+    <a class="category" onclick="FU.collection('Women')"><span class="cat-num">02</span><div class="cat-content"><small>For her</small><h3>Women</h3><span>Explore collection ↗</span></div></a>
+    <a class="category" onclick="FU.collection('Traditional')"><span class="cat-num">03</span><div class="cat-content"><small>Heritage inspired</small><h3>Traditional</h3><span>Explore collection ↗</span></div></a>
+    <a class="category" onclick="FU.collection('Western')"><span class="cat-num">04</span><div class="cat-content"><small>Contemporary edit</small><h3>Western</h3><span>Explore collection ↗</span></div></a>
+    <a class="category" onclick="FU.collection('Shawls')"><span class="cat-num">05</span><div class="cat-content"><small>Timeless layers</small><h3>Shawls</h3><span>Explore collection ↗</span></div></a>
+    <a class="category" onclick="FU.collection('Suits')"><span class="cat-num">06</span><div class="cat-content"><small>Refined dressing</small><h3>Suits</h3><span>Explore collection ↗</span></div></a>
+  </div>
+</section>
+<section class="featured" id="bestsellers">
+  <div class="section-head"><div class="eyebrow">The FU Edit</div><h2 id="bestHeading">Best Picks</h2><p>Selected pieces from the FU collection.</p></div>
+  <div class="products" id="bestProducts"></div>
+</section>
+<div class="sale-banner"><div class="sale-inner"><div><div class="eyebrow">The special edit</div><h2>Made to be<br><em>Remembered.</em></h2><p>Explore selected customer favourites and special offers.</p><a class="btn" href="#" onclick="FU.collection('All');return false">Explore the Edit ↗</a></div></div></div>
+<section id="new">
+  <div class="section-head"><div class="eyebrow">Fresh from FU</div><h2 id="newHeading">New Arrivals</h2><p>New textures, fresh details, and timeless silhouettes.</p></div>
+  <div class="products" id="newProducts"></div>
+</section>
+<section class="split" id="genderEdits">
+  <div class="split-card"><div class="eyebrow">For him</div><h2>The Men's Edit</h2><p>Distinctive shawls and considered suits for a confident, effortless look.</p><a class="btn" onclick="FU.collection('Men')">Explore Men ↗</a></div>
+  <div class="split-card"><div class="eyebrow">For her</div><h2>The Women's Edit</h2><p>Elegant textures, rich colours and graceful pieces for every occasion.</p><a class="btn" onclick="FU.collection('Women')">Explore Women ↗</a></div>
+</section>
+<section class="experience" id="atelier">
+  <div class="experience-visual"><canvas id="silk3d"></canvas></div>
+  <div class="experience-copy"><div class="eyebrow">An interactive experience</div><h2>Virtual Dressing<br><em>Atelier.</em></h2><p>Explore how a look comes together. Our virtual atelier experience is being crafted for a refined digital fitting experience.</p><a class="btn" onclick="FU.toast('Virtual Atelier is a future feature in this prototype.')">Enter the Atelier ↗</a></div>
+</section>
+<section class="story" id="story"><div class="eyebrow">Our Philosophy</div><h2>Tradition, Woven in Elegance.</h2><p>Fashion Unfolded celebrates the character of timeless fabrics and thoughtful design. From heritage-inspired shawls to modern suits, every collection is an invitation to express your own style.</p></section>
+<section class="newsletter"><div class="eyebrow">Stay in the loop</div><h2>Be the first to unfold.</h2><p>New collections, signature edits and updates from FU.</p><a class="btn" href="mailto:hello@fashionunfold.devs.surf">Contact FU ↗</a></section>
+</main>
+<section id="collectionView">
+  <a class="back-link" onclick="FU.home()">← Back to home</a>
+  <div class="section-head"><div class="eyebrow">FU Collections</div><h2 id="collectionTitle">Collection</h2><p id="collectionDescription">Discover the collection.</p></div>
+  <div class="section-toolbar" id="collectionFilters"></div>
+  <div class="products" id="collectionProducts"></div>
+</section>
+<section id="productView">
+  <a class="back-link" onclick="FU.backToCollection()">← Back to collection</a>
+  <div class="detail-grid">
+    <div><div class="gallery-main" id="galleryMain"><div class="fabric-shape"></div></div><div class="thumb-row"><button class="thumb active"></button><button class="thumb"></button><button class="thumb"></button><button class="thumb"></button></div></div>
+    <div class="detail-copy">
+      <div class="eyebrow" id="detailCategory">FU COLLECTION</div><h1 id="detailName">Product Name</h1><div class="detail-price" id="detailPrice">Rs. 0</div>
+      <p id="detailDescription"></p>
+      <div class="option-label">Fabric / Material</div><p id="detailFabric">Premium fabric</p>
+      <div class="option-label">Select Size</div><div class="option-list" id="sizeOptions"></div>
+      <div class="option-label">Select Colour</div><div class="option-list" id="colorOptions"></div>
+      <div class="option-label">Quantity</div><div class="qty-control"><button onclick="FU.changeQty(-1)">−</button><span id="detailQty">1</span><button onclick="FU.changeQty(1)">+</button></div>
+      <div class="action-row"><button class="btn gold" onclick="FU.addCurrentToCart()">Add to Bag</button><button class="btn" onclick="FU.buyCurrent()">Buy Now</button></div>
+      <div class="detail-tabs"><h3>Product Details</h3><ul id="detailSpecs"><li>Premium selected fabric</li><li>Carefully finished</li><li>Cash on Delivery available</li></ul><p>Delivery: Free above Rs. 10,000. Easy exchange policy applies.</p></div>
+    </div>
+  </div>
+  <section style="padding:65px 0 10px"><div class="section-head"><div class="eyebrow">You may also like</div><h2>Related Pieces</h2></div><div class="products" id="relatedProducts"></div></section>
+</section>
+<section id="adminView">
+  <div class="admin-top"><div><div class="eyebrow">FU CONTROL ROOM</div><h1 style="font-size:42px;margin:0">Store Admin</h1></div><button class="btn" onclick="FU.home()">← View Store</button></div>
+  <div class="admin-layout">
+    <aside class="admin-side">
+      <button class="active" data-tab="overview" onclick="FU.adminTab('overview',this)">Overview</button>
+      <button data-tab="products" onclick="FU.adminTab('products',this)">Products</button>
+      <button data-tab="orders" onclick="FU.adminTab('orders',this)">Orders</button>
+      <button data-tab="homepage" onclick="FU.adminTab('homepage',this)">Homepage Edit</button>
+    </aside>
+    <div class="admin-panel" id="adminPanel"></div>
+  </div>
+</section>
+
+
+<div id="cartDrawer">
+  <div class="drawer-head"><h2>Your Bag</h2><button class="close-btn" onclick="FU.closeCart()">×</button></div>
+  <div id="cartItems"></div><div class="cart-total"><span>Subtotal</span><strong id="cartTotal">Rs. 0</strong></div>
+  <p class="admin-note">Free delivery on orders above Rs. 10,000. Cash on Delivery across Pakistan.</p>
+  <button class="btn gold" style="width:100%;justify-content:center" onclick="FU.checkout()">Proceed to Checkout</button>
+</div>
+<div class="modal-bg" id="checkoutModal"><div class="modal">
+  <div class="drawer-head"><h2>Checkout</h2><button class="close-btn" onclick="FU.closeModal('checkoutModal')">×</button></div>
+  <p class="admin-note">Guest checkout · No account or Gmail login required · Cash on Delivery</p>
+  <form id="checkoutForm" onsubmit="FU.placeOrder(event)">
+    <div class="form-grid">
+      <div class="field"><label>Full Name</label><input name="name" required placeholder="Your name"></div>
+      <div class="field"><label>Phone Number</label><input name="phone" required inputmode="tel" placeholder="03XXXXXXXXX"></div>
+      <div class="field"><label>City</label><input name="city" required placeholder="Your city"></div>
+      <div class="field"><label>Email (Optional)</label><input name="email" type="email" placeholder="Email address"></div>
+      <div class="field full"><label>Complete Address</label><textarea name="address" required placeholder="House, street, area..."></textarea></div>
+    </div>
+    <div class="cart-total"><span>Payment</span><strong>Cash on Delivery</strong></div>
+    <button class="btn gold" type="submit">Place Order</button>
+  </form>
+</div></div>
+<div class="modal-bg" id="productModal"><div class="modal">
+  <div class="drawer-head"><h2 id="productModalTitle">Add Product</h2><button class="close-btn" onclick="FU.closeModal('productModal')">×</button></div>
+  <form id="productForm" onsubmit="FU.saveProduct(event)">
+    <input type="hidden" name="id">
+    <div class="form-grid">
+      <div class="field"><label>Product Name</label><input name="name" required></div>
+      <div class="field"><label>Product Code</label><input name="code" placeholder="FU-001"></div>
+      <div class="field"><label>Price (PKR)</label><input name="price" type="number" min="0" required></div>
+      <div class="field"><label>Purchase Cost (PKR)</label><input name="cost" type="number" min="0"></div>
+      <div class="field"><label>Gender</label><select name="gender"><option>Women</option><option>Men</option></select></div>
+      <div class="field"><label>Style</label><select name="style"><option>Traditional</option><option>Western</option></select></div>
+      <div class="field"><label>Type</label><select name="type"><option>Shawl</option><option>Suit</option></select></div>
+      <div class="field"><label>Fabric</label><input name="fabric" placeholder="Pure Pashmina / Velvet"></div>
+      <div class="field"><label>Sizes (comma separated)</label><input name="sizes" placeholder="S, M, L, XL"></div>
+      <div class="field"><label>Colours (comma separated)</label><input name="colors" placeholder="Black, Maroon"></div>
+      <div class="field"><label>Stock Quantity</label><input name="stock" type="number" min="0" value="1"></div>
+      <div class="field"><label>Image URL (optional)</label><input name="image" placeholder="https://..."></div>
+      <div class="field full"><label>Description</label><textarea name="description"></textarea></div>
+      <div class="field"><label><input name="featured" type="checkbox"> Best Picks</label></div>
+      <div class="field"><label><input name="new" type="checkbox"> New Arrival</label></div>
+    </div>
+    <button class="btn gold" type="submit">Save Product</button>
+  </form>
+</div></div>
+<div id="toast"></div>
+
+<footer id="footer"><div class="footer-grid">
+  <div><a class="logo" href="#">FU<small>FASHION UNFOLD</small></a><p>Tradition, woven in elegance.<br>Premium shawls and suits, delivered across Pakistan.</p></div>
+  <div><h4>Explore</h4><a href="#categories">Collections</a><a href="#bestsellers">Best Picks</a><a href="#new">New Arrivals</a><a href="#new">New Arrivals</a></div>
+  <div><h4>Customer Care</h4><a href="#footer">My Orders</a><a href="#footer">Delivery Policy</a><a href="#footer">Exchange Policy</a><a href="#footer">FAQs</a></div>
+  <div><h4>Get in Touch</h4><a href="mailto:hello@fashionunfold.devs.surf">Contact Us</a><a href="#atelier">Virtual Atelier</a><a href="#story">Our Story</a></div>
+</div><div class="copyright"><span>© 2026 FU — FASHION UNFOLD</span><span>DESIGNED WITH INTENTION</span></div></footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#silk3d');
+try{
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,0,8);
+ scene.add(new THREE.AmbientLight(0xffffff,1.5));
+ const key=new THREE.PointLight(0xd9b477,3.2,30);key.position.set(3,4,5);scene.add(key);
+ const fill=new THREE.PointLight(0x762d39,2,25);fill.position.set(-4,-2,3);scene.add(fill);
+ const group=new THREE.Group();scene.add(group);
+ const points=[];for(let i=0;i<=100;i++){const t=i/100*Math.PI*2;points.push(new THREE.Vector3(Math.cos(t)*1.35,Math.sin(t*2)*.48+Math.sin(t)*.2,Math.sin(t)*.72));}
+ const curve=new THREE.CatmullRomCurve3(points);
+ const geo=new THREE.TubeGeometry(curve,240,.22,18,false);
+ const mat=new THREE.MeshStandardMaterial({color:0xb38a4e,metalness:.68,roughness:.27,side:THREE.DoubleSide});
+ const ribbon=new THREE.Mesh(geo,mat);group.add(ribbon);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.8,.012,8,120),new THREE.MeshStandardMaterial({color:0xd8bd8a,metalness:.8,roughness:.25}));ring.rotation.x=.8;group.add(ring);
+ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ new ResizeObserver(resize).observe(canvas);resize();
+ let pointerX=0,pointerY=0;canvas.parentElement.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointerX=(e.clientX-r.left)/r.width-.5;pointerY=(e.clientY-r.top)/r.height-.5;});
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function animate(t){requestAnimationFrame(animate);if(!reduce){group.rotation.y+=.002;group.rotation.x=Math.sin(t*.0005)*.12;group.rotation.y+=pointerX*.0008;group.rotation.x+=pointerY*.0005;}renderer.render(scene,camera);}
+ animate(0);
+}catch(e){canvas.parentElement.style.background='radial-gradient(ellipse,#9b7746,#17120f)';}
+</script>
+
+
+
+<script type="module" src="./store.js"></script>
+</body></html>
