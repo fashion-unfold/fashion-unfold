@@ -19,9 +19,7 @@ const escapeHTML = value =>
 const safeImage = value => {
   try {
     const url = new URL(String(value || ""), location.href);
-    return ["https:", "http:"].includes(url.protocol)
-      ? url.href
-      : "";
+    return ["https:", "http:"].includes(url.protocol) ? url.href : "";
   } catch {
     return "";
   }
@@ -32,6 +30,142 @@ let bag = JSON.parse(localStorage.getItem("fu_bag") || "[]");
 let selectedProduct = null;
 let selectedImage = 0;
 let quantity = 1;
+
+/* STORE FILTERS */
+
+const storeFilters = {
+  gender: "all",
+  style: "all",
+  product: "all"
+};
+
+const normalize = value => String(value || "").trim().toLowerCase();
+
+function getProductType(product) {
+  const savedType = normalize(product.product_type);
+
+  if (savedType === "shawl" || savedType === "suit") {
+    return savedType;
+  }
+
+  const categoryText = normalize(
+    `${product.category || ""} ${product.name || ""}`
+  );
+
+  return /shawl|pashmina/i.test(categoryText) ? "shawl" : "suit";
+}
+
+function getGender(product) {
+  const value = normalize(product.gender);
+
+  if (["men", "man", "male", "mens", "men's"].includes(value)) return "men";
+  if (["women", "woman", "female", "womens", "women's"].includes(value)) return "women";
+
+  return value;
+}
+
+function getStyle(product) {
+  const value = normalize(product.style_type);
+
+  if (["traditional", "classic", "ethnic"].includes(value)) return "traditional";
+  if (["western", "modern"].includes(value)) return "western";
+
+  return value;
+}
+
+function getFilteredProducts() {
+  return products.filter(product => {
+    const matchesGender =
+      storeFilters.gender === "all" ||
+      getGender(product) === storeFilters.gender;
+
+    const matchesStyle =
+      storeFilters.style === "all" ||
+      getStyle(product) === storeFilters.style;
+
+    const matchesProduct =
+      storeFilters.product === "all" ||
+      getProductType(product) === storeFilters.product;
+
+    return matchesGender && matchesStyle && matchesProduct;
+  });
+}
+
+function ensureFilterBar() {
+  const root = $("#products");
+  if (!root || $("#fu-filter-bar")) return;
+
+  const bar = document.createElement("div");
+  bar.id = "fu-filter-bar";
+  bar.className = "fu-filter-bar";
+
+  bar.innerHTML = `
+    <div class="fu-filter-heading">
+      <span>EXPLORE THE COLLECTION</span>
+      <button type="button" id="fu-filter-reset">RESET FILTERS</button>
+    </div>
+
+    <div class="fu-filter-controls">
+      <label>
+        <span>Gender</span>
+        <select id="fu-filter-gender">
+          <option value="all">All</option>
+          <option value="men">Men</option>
+          <option value="women">Women</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Style</span>
+        <select id="fu-filter-style">
+          <option value="all">All Styles</option>
+          <option value="traditional">Traditional</option>
+          <option value="western">Western</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Product</span>
+        <select id="fu-filter-product">
+          <option value="all">All Products</option>
+          <option value="shawl">Shawls</option>
+          <option value="suit">Suits</option>
+        </select>
+      </label>
+    </div>
+
+    <p id="fu-filter-result" aria-live="polite"></p>
+  `;
+
+  root.parentNode.insertBefore(bar, root);
+
+  $("#fu-filter-gender", bar).addEventListener("change", event => {
+    storeFilters.gender = event.target.value;
+    renderProducts();
+  });
+
+  $("#fu-filter-style", bar).addEventListener("change", event => {
+    storeFilters.style = event.target.value;
+    renderProducts();
+  });
+
+  $("#fu-filter-product", bar).addEventListener("change", event => {
+    storeFilters.product = event.target.value;
+    renderProducts();
+  });
+
+  $("#fu-filter-reset", bar).addEventListener("click", () => {
+    storeFilters.gender = "all";
+    storeFilters.style = "all";
+    storeFilters.product = "all";
+
+    $("#fu-filter-gender").value = "all";
+    $("#fu-filter-style").value = "all";
+    $("#fu-filter-product").value = "all";
+
+    renderProducts();
+  });
+}
 
 /* NOTIFICATIONS */
 
@@ -58,9 +192,7 @@ function productImages(product) {
     : [];
 
   return [...new Set(
-    [product.main_image, ...gallery]
-      .map(safeImage)
-      .filter(Boolean)
+    [product.main_image, ...gallery].map(safeImage).filter(Boolean)
   )];
 }
 
@@ -70,12 +202,16 @@ function renderProducts() {
   const root = $("#products");
   if (!root) return;
 
-  const shawls = products.filter(product =>
-    /shawl|pashmina/i.test(product.category || "")
+  ensureFilterBar();
+
+  const filtered = getFilteredProducts();
+
+  const shawls = filtered.filter(product =>
+    getProductType(product) === "shawl"
   );
 
-  const suits = products.filter(product =>
-    !shawls.includes(product)
+  const suits = filtered.filter(product =>
+    getProductType(product) === "suit"
   );
 
   function makeGrid(items, id, heading) {
@@ -85,9 +221,7 @@ function renderProducts() {
     section.id = id;
 
     section.innerHTML = `
-      <h3 class="fu-live-heading">
-        ${escapeHTML(heading)}
-      </h3>
+      <h3 class="fu-live-heading">${escapeHTML(heading)}</h3>
       <div class="product-grid"></div>
     `;
 
@@ -95,19 +229,16 @@ function renderProducts() {
 
     items.forEach(product => {
       const image = productImages(product)[0] || "";
-
       const card = document.createElement("article");
+
       card.className = "product-card";
 
       card.innerHTML = `
         <button class="fu-product-open" type="button">
           <div class="product-image">
             ${image ? `
-              <img
-                src="${escapeHTML(image)}"
-                alt="${escapeHTML(product.name)}"
-                loading="lazy"
-              >
+              <img src="${escapeHTML(image)}"
+                alt="${escapeHTML(product.name)}" loading="lazy">
             ` : ""}
           </div>
 
@@ -115,14 +246,9 @@ function renderProducts() {
             <span class="product-category">
               ${escapeHTML(product.category || "FU COLLECTION")}
             </span>
-
             <h3>${escapeHTML(product.name)}</h3>
-
             <p>${money(product.selling_price)}</p>
-
-            <span class="fu-view-label">
-              VIEW DETAILS →
-            </span>
+            <span class="fu-view-label">VIEW DETAILS →</span>
           </div>
         </button>
       `;
@@ -137,18 +263,38 @@ function renderProducts() {
 
     if (!items.length) {
       grid.innerHTML =
-        '<p class="fu-empty">Products will appear here soon.</p>';
+        '<p class="fu-empty">No products match these filters.</p>';
     }
 
     return section;
   }
 
-  root.replaceChildren(
-    makeGrid(shawls, "fu-live-shawls", "Shawls"),
-    makeGrid(suits, "fu-live-suits", "Suits")
-  );
-}
+  const sections = [];
 
+  if (storeFilters.product !== "suit") {
+    sections.push(makeGrid(shawls, "fu-live-shawls", "Shawls"));
+  }
+
+  if (storeFilters.product !== "shawl") {
+    sections.push(makeGrid(suits, "fu-live-suits", "Suits"));
+  }
+
+  if (!filtered.length) {
+    const empty = document.createElement("p");
+    empty.className = "fu-empty fu-no-results";
+    empty.textContent =
+      "No products match these filters. Try changing or resetting the filters.";
+    sections.push(empty);
+  }
+
+  root.replaceChildren(...sections);
+
+  const result = $("#fu-filter-result");
+  if (result) {
+    result.textContent =
+      `${filtered.length} product${filtered.length === 1 ? "" : "s"} found`;
+  }
+}
 /* STORE STYLES */
 
 function ensureStyles() {
@@ -158,6 +304,65 @@ function ensureStyles() {
   style.id = "fu-store-styles";
 
   style.textContent = `
+    .fu-filter-bar {
+      margin: 28px 0 12px;
+      padding: 18px;
+      border: 1px solid #c5a36b55;
+      background: #171612;
+    }
+
+    .fu-filter-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      color: #c5a36b;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+
+    #fu-filter-reset {
+      padding: 7px 10px;
+      border: 1px solid #c5a36b88;
+      background: transparent;
+      color: #c5a36b;
+      font-size: 10px;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    .fu-filter-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fu-filter-controls label {
+      display: grid;
+      gap: 7px;
+      color: #d8d0c2;
+      font-size: 12px;
+    }
+
+    .fu-filter-controls select {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 10px;
+      border: 1px solid #c5a36b66;
+      border-radius: 0;
+      outline: none;
+      background: #10100e;
+      color: #f2eee5;
+      font: inherit;
+    }
+
+    #fu-filter-result {
+      margin: 12px 0 0;
+      color: #aaa397;
+      font-size: 11px;
+    }
+
     .fu-live-heading {
       font: 500 32px 'Cormorant Garamond', serif;
       color: #c5a36b;
@@ -172,6 +377,7 @@ function ensureStyles() {
       background: none;
       border: 0;
       color: inherit;
+      cursor: pointer;
     }
 
     .fu-view-label {
@@ -185,6 +391,11 @@ function ensureStyles() {
     .fu-empty {
       color: #aaa397;
       padding: 24px;
+    }
+
+    .fu-no-results {
+      text-align: center;
+      border: 1px solid #ffffff22;
     }
 
     .fu-modal-backdrop {
@@ -218,6 +429,7 @@ function ensureStyles() {
       color: #fff;
       font-size: 30px;
       z-index: 2;
+      cursor: pointer;
     }
 
     .fu-detail-layout {
@@ -248,6 +460,7 @@ function ensureStyles() {
       padding: 2px;
       background: none;
       border: 1px solid #777;
+      cursor: pointer;
     }
 
     .fu-thumbs img {
@@ -285,12 +498,18 @@ function ensureStyles() {
       border: 1px solid #c5a36b;
       background: #c5a36b;
       color: #171510;
+      cursor: pointer;
     }
 
     .fu-action {
       width: 100%;
       margin-top: 10px;
       font-weight: 600;
+    }
+
+    .fu-action:disabled {
+      opacity: .65;
+      cursor: wait;
     }
 
     .fu-cart-row {
@@ -305,6 +524,7 @@ function ensureStyles() {
       background: none;
       border: 0;
       color: #c5a36b;
+      cursor: pointer;
     }
 
     .fu-checkout-form {
@@ -323,6 +543,19 @@ function ensureStyles() {
     }
 
     @media(max-width:650px) {
+      .fu-filter-bar {
+        padding: 13px;
+      }
+
+      .fu-filter-controls {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .fu-filter-heading {
+        align-items: flex-start;
+      }
+
       .fu-detail-layout {
         grid-template-columns: 1fr;
       }
@@ -416,7 +649,6 @@ function renderDetails() {
 
   showModal(`
     <div class="fu-detail-layout">
-
       <div>
         ${image ? `
           <img
@@ -440,7 +672,6 @@ function renderDetails() {
       </div>
 
       <div class="fu-detail-copy">
-
         <span class="product-category">
           ${escapeHTML(product.category || "FU COLLECTION")}
         </span>
@@ -479,7 +710,6 @@ function renderDetails() {
         <button class="fu-action" type="button" id="fu-add-bag">
           ADD TO BAG
         </button>
-
       </div>
     </div>
   `);
@@ -532,7 +762,6 @@ function renderDetails() {
     notice("Added to your bag.");
   });
 }
-
 /* BAG */
 
 function renderBag() {
@@ -596,28 +825,9 @@ function openCheckout() {
     <p>Cash on Delivery · No account required</p>
 
     <form class="fu-checkout-form" id="fu-checkout-form">
-
-      <input
-        name="name"
-        placeholder="Full name"
-        required
-        maxlength="120"
-      >
-
-      <input
-        name="phone"
-        type="tel"
-        placeholder="Phone number"
-        required
-        maxlength="30"
-      >
-
-      <input
-        name="city"
-        placeholder="City"
-        required
-        maxlength="100"
-      >
+      <input name="name" placeholder="Full name" required maxlength="120">
+      <input name="phone" type="tel" placeholder="Phone number" required maxlength="30">
+      <input name="city" placeholder="City" required maxlength="100">
 
       <textarea
         name="address"
@@ -649,7 +859,6 @@ function openCheckout() {
       </button>
 
       <p id="fu-order-status" role="status"></p>
-
     </form>
   `);
 
@@ -733,7 +942,10 @@ async function loadProducts() {
       colors,
       is_featured,
       is_new_arrival,
-      is_active
+      is_active,
+      gender,
+      style_type,
+      product_type
     `)
     .eq("is_active", true)
     .order("created_at", { ascending: false });
@@ -757,6 +969,7 @@ async function loadProducts() {
 function init() {
   ensureStyles();
   ensureModal();
+  ensureFilterBar();
   renderBag();
 
   const checkout = document.querySelector(
@@ -777,5 +990,4 @@ if (document.readyState === "loading") {
   });
 } else {
   init();
-        }
-  
+}
