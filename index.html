@@ -1,366 +1,170 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#11110f">
-  <meta name="description" content="FU Fashion Unfolded — Tradition, Woven in Elegance. Discover premium shawls and suits.">
-  <title>FU | Fashion Unfolded</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100e0c">
+<meta name="description" content="FU Fashion Unfolded — premium shawls and suits. Tradition, woven in elegance."><title>FU — Fashion Unfolded</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+:root{--bg:#100e0c;--panel:#191613;--cream:#f2eadc;--muted:#b9ad9b;--gold:#c5a36b;--line:rgba(197,163,107,.24);--wine:#651e2b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--cream);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}button{font:inherit}
+.promo{background:#b9955c;color:#17120d;text-align:center;padding:9px 12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+header{height:82px;padding:0 6.5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:5;background:rgba(16,14,12,.94)}
+.logo{font-family:'Playfair Display',serif;font-size:36px;letter-spacing:5px;color:var(--gold);line-height:.85}.logo small{display:block;font:8px 'DM Sans';letter-spacing:4px;text-align:center;margin-top:8px;color:var(--cream)}
+nav{display:flex;gap:24px;align-items:center;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#e7ddce}nav a:hover{color:var(--gold)}
+.head-actions{display:flex;gap:16px;font-size:11px;color:var(--muted)}.menu-btn{display:none}
+.hero{min-height:650px;position:relative;overflow:hidden;display:flex;align-items:center;padding:70px 8%;background:#090807}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,7,6,.98) 0%,rgba(8,7,6,.85) 28%,rgba(8,7,6,.24) 62%,rgba(8,7,6,.05) 100%),linear-gradient(0deg,rgba(8,7,6,.35),transparent 40%);z-index:1}
+.hero-img{position:absolute;inset:0 0 0 16%;width:84%;height:100%;object-fit:cover;object-position:center 44%;animation:cinema 22s ease-in-out infinite alternate;opacity:.96}
+@keyframes cinema{0%{transform:scale(1)}100%{transform:scale(1.09) translateX(-1.2%)}}
+.hero-copy{position:relative;z-index:2;max-width:510px}.eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:22px}
+h1,h2,h3{font-family:'Playfair Display',serif;font-weight:400}h1{font-size:clamp(48px,6.5vw,88px);line-height:.98;margin:0 0 24px;max-width:600px}h1 em{color:var(--gold);font-weight:400}.hero-copy p{color:#d0c4b3;line-height:1.8;font-size:13px;max-width:390px}
+.btn{display:inline-flex;align-items:center;gap:18px;padding:15px 22px;border:1px solid var(--gold);color:var(--cream);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-top:20px;transition:.3s}.btn:hover{background:var(--gold);color:#17120d}.btn.gold{background:var(--gold);color:#17120d}
+.hero-note{position:absolute;z-index:2;right:6%;bottom:28px;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:#e2d1b7;writing-mode:vertical-rl}
+.benefits{display:grid;grid-template-columns:repeat(4,1fr);padding:26px 7%;border-bottom:1px solid var(--line);border-top:1px solid var(--line);background:#15120f}
+.benefit{text-align:center;border-right:1px solid var(--line);padding:4px 12px}.benefit:last-child{border:0}.benefit strong{display:block;color:var(--gold);font:16px 'Playfair Display';margin-bottom:5px}.benefit span{font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+section{padding:92px 7%}.section-head{text-align:center;margin:0 auto 42px}.section-head .eyebrow{margin-bottom:12px}.section-head h2{font-size:clamp(34px,4vw,52px);margin:0 0 12px}.section-head p{color:var(--muted);font-size:12px;line-height:1.7}
+.category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.category{height:300px;position:relative;overflow:hidden;background:linear-gradient(145deg,#3b2c20,#17120e);display:flex;align-items:flex-end;padding:25px;border:1px solid rgba(197,163,107,.16)}
+.category:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 25%,rgba(201,166,111,.38),transparent 45%),linear-gradient(0deg,rgba(0,0,0,.85),transparent 70%);transition:.5s}
+.category:nth-child(2),.category:nth-child(5){background:linear-gradient(140deg,#421e25,#17100f)}.category:nth-child(3),.category:nth-child(6){background:linear-gradient(140deg,#3a3025,#11100e)}
+.category:hover:before{transform:scale(1.15)}.cat-num{position:absolute;top:20px;right:22px;color:rgba(242,234,220,.55);font:18px 'Playfair Display'}
+.cat-content{position:relative;z-index:1}.cat-content small{color:var(--gold);font-size:9px;letter-spacing:2px;text-transform:uppercase}.cat-content h3{font-size:30px;margin:7px 0}.cat-content span{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--gold);padding-bottom:6px}
+.featured{background:#171310}.products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.product{background:#211c17;border:1px solid rgba(197,163,107,.13);transition:.3s}.product:hover{transform:translateY(-6px);border-color:var(--gold)}
+.product-art{height:270px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#705538,#2a2119 65%,#17120f)}
+.product-art:before{content:"";position:absolute;width:48%;height:78%;left:26%;top:12%;border-radius:45% 45% 8% 8%;background:linear-gradient(110deg,#17120f,#6c5030 35%,#1a1510 65%,#8e6c3f);box-shadow:0 20px 50px #090706;transform:rotate(-5deg)}
+.product:nth-child(2) .product-art{background:radial-gradient(ellipse at 50% 35%,#672e38,#251519 70%)}.product:nth-child(2) .product-art:before{background:linear-gradient(110deg,#40131d,#a44d5a 40%,#3b111a 70%,#bd8a5a)}
+.product:nth-child(3) .product-art{background:radial-gradient(ellipse at 50% 35%,#82704f,#211c16 70%)}.product:nth-child(3) .product-art:before{background:linear-gradient(110deg,#8e7a56,#d1b98a 35%,#635237 70%,#b49a6b)}
+.product:nth-child(4) .product-art{background:radial-gradient(ellipse at 50% 35%,#4b3b2d,#17120f 70%)}.product:nth-child(4) .product-art:before{background:linear-gradient(110deg,#171717,#3d3a35 35%,#121212 70%,#8b704a)}
+.tag{position:absolute;top:13px;left:13px;background:var(--gold);color:#17120d;padding:6px 9px;font-size:8px;letter-spacing:1px;text-transform:uppercase}
+.product-info{padding:17px}.product-info small{color:var(--gold);font-size:8px;letter-spacing:1.5px;text-transform:uppercase}.product-info h3{font-size:20px;margin:7px 0}.price{font-size:12px;color:#e8d7bd}
+.sale-banner{padding:0 7% 90px}.sale-inner{min-height:300px;background:linear-gradient(100deg,rgba(24,12,13,.95),rgba(56,20,27,.82)),radial-gradient(circle at 80%,#9a6d43,#21120f);display:flex;align-items:center;justify-content:space-between;padding:55px 8%;border:1px solid rgba(197,163,107,.35);position:relative;overflow:hidden}
+.sale-inner:after{content:"FU";position:absolute;right:7%;font:220px 'Playfair Display';color:rgba(197,163,107,.09)}
+.sale-inner h2{font-size:clamp(38px,5vw,62px);margin:8px 0}.sale-inner p{color:#d1c0ad;font-size:12px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}.split-card{min-height:370px;padding:38px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(145deg,#3b3025,#17120e);position:relative;overflow:hidden}.split-card:nth-child(2){background:linear-gradient(145deg,#522b32,#1b1113)}.split-card:before{content:"";position:absolute;width:55%;height:90%;right:0;top:5%;background:linear-gradient(110deg,transparent,#c4a06b44,transparent);transform:skewX(-18deg)}.split-card>*{position:relative}.split-card h2{font-size:42px;margin:8px 0}.split-card p{font-size:12px;color:#d1c4b3;max-width:310px;line-height:1.7}
+.experience{background:#15120f;display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}.experience-visual{height:380px;position:relative;background:radial-gradient(ellipse at center,#715638,#1a1510 68%);overflow:hidden;border:1px solid var(--line)}
+#silk3d{width:100%;height:100%;display:block}.experience-copy h2{font-size:48px;margin:0 0 15px}.experience-copy p{color:var(--muted);font-size:13px;line-height:1.8}
+.story{text-align:center;background:linear-gradient(120deg,#211b14,#100e0c)}.story h2{font-size:46px;margin:0 0 16px}.story p{max-width:650px;margin:0 auto;color:var(--muted);font-size:13px;line-height:1.9}
+.newsletter{padding:60px 7%;text-align:center;border-top:1px solid var(--line)}.newsletter h2{font-size:34px;margin:0 0 8px}.newsletter p{font-size:11px;color:var(--muted)}
+footer{padding:55px 7% 25px;background:#090807;border-top:1px solid var(--line)}.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:35px}.footer-grid h4{font-size:10px;letter-spacing:2px;color:var(--gold);text-transform:uppercase}.footer-grid p,.footer-grid a{display:block;color:var(--muted);font-size:11px;line-height:2.2}.copyright{border-top:1px solid #30271e;margin-top:35px;padding-top:20px;color:#766b5d;font-size:9px;letter-spacing:1px;display:flex;justify-content:space-between}
+@media(max-width:900px){nav{gap:12px;font-size:8px}.head-actions{display:none}.hero{min-height:590px;padding:55px 7%}.hero-img{left:0;width:100%;object-position:58% center}.hero:before{background:linear-gradient(90deg,rgba(8,7,6,.92),rgba(8,7,6,.55) 48%,rgba(8,7,6,.08)),linear-gradient(0deg,rgba(8,7,6,.35),transparent)}.products{grid-template-columns:repeat(2,1fr)}.product-art{height:230px}}
+@media(max-width:640px){header{height:70px;padding:0 5%}.logo{font-size:29px}nav{display:none}.menu-btn{display:block;color:var(--gold);font-size:22px}.hero{min-height:620px;align-items:flex-end;padding:55px 7%}.hero-img{object-position:60% center;animation-duration:26s}.hero:before{background:linear-gradient(0deg,rgba(7,6,5,.98),rgba(7,6,5,.7) 43%,rgba(7,6,5,.08) 100%)}.hero-copy{max-width:100%}h1{font-size:54px}.hero-note{display:none}.benefits{grid-template-columns:repeat(2,1fr);gap:18px;padding:23px 5%}.benefit:nth-child(2){border:0}.benefit strong{font-size:14px}section{padding:65px 5%}.category-grid{grid-template-columns:repeat(2,1fr);gap:9px}.category{height:210px;padding:15px}.cat-content h3{font-size:22px}.cat-content small{font-size:7px}.cat-content span{font-size:7px}.products{gap:10px}.product-art{height:190px}.product-info{padding:12px}.product-info h3{font-size:17px}.sale-banner{padding:0 5% 65px}.sale-inner{padding:35px 25px;min-height:280px;display:block}.sale-inner:after{font-size:130px;right:0;bottom:0}.sale-inner h2{font-size:42px}.split{grid-template-columns:1fr}.split-card{min-height:300px;padding:28px}.experience{grid-template-columns:1fr;gap:28px}.experience-visual{height:300px;order:2}.experience-copy h2{font-size:39px}.story h2{font-size:37px}.footer-grid{grid-template-columns:1fr 1fr;gap:20px}.footer-grid>div:first-child{grid-column:1/-1}.copyright{display:block;line-height:2}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css">
-
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-    }
-  }
-  </script>
-</head>
-
-<body>
-
-  <div class="announcement">
-    Complimentary delivery on orders above Rs. 10,000
-  </div>
-
-  <!-- HEADER -->
-  <header class="header">
-    <a href="#home" class="logo">
-      FU<span>.</span>
-      <small>FASHION UNFOLDED</small>
-    </a>
-
-    <nav class="navigation" aria-label="Main navigation">
-      <a href="#home">Home</a>
-      <a href="#men">Men</a>
-      <a href="#women">Women</a>
-      <a href="#collections">Collections</a>
-      <a href="#atelier">Atelier</a>
-    </nav>
-
-    <div class="header-actions">
-      <button type="button" aria-label="Open search" onclick="toggleSearch()">⌕</button>
-      <a href="#contact">Contact</a>
-      <button type="button" onclick="toggleCart()">
-        Bag <span id="cart-count">0</span>
-      </button>
-      <button type="button" class="menu-toggle" onclick="toggleMenu()" aria-label="Toggle menu">☰</button>
-    </div>
-  </header>
-
-  <main>
-
-    <!-- HERO -->
-    <section class="hero" id="home">
-      <div class="hero-image"></div>
-      <div class="hero-overlay"></div>
-
-      <div class="hero-content">
-        <span class="eyebrow">THE ART OF TIMELESS DRESSING</span>
-        <h1>Tradition,<br>Woven in <i>Elegance.</i></h1>
-        <p>Discover the beauty of heritage craftsmanship and modern luxury.</p>
-
-        <div class="hero-buttons">
-          <a href="#collections" class="btn btn-gold">Explore Collection</a>
-          <a href="#story" class="btn btn-outline">Our Story</a>
-        </div>
-      </div>
-
-      <div class="hero-caption">THE NEW SIGNATURE COLLECTION · 2026</div>
-      <div id="hero-3d" aria-label="Interactive 3D fashion scene"></div>
-    </section>
-
-    <!-- INTRO -->
-    <section class="intro section">
-      <span class="eyebrow">A WORLD OF REFINED STYLE</span>
-      <h2>Where heritage meets <i>modern elegance.</i></h2>
-      <p>Thoughtfully selected shawls and suits, created for moments that matter.</p>
-    </section>
-
-    <!-- CATEGORIES -->
-    <section class="category-section section" id="categories">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">DISCOVER FU</span>
-          <h2>Shop by <i>Category</i></h2>
-        </div>
-      </div>
-
-      <div class="category-grid">
-
-        <a href="#products" class="category-card men-card">
-          <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&q=85" alt="Men's fashion">
-          <div>
-            <span>01 / MEN</span>
-            <h3>Men's Collection</h3>
-            <b>Discover →</b>
-          </div>
-        </a>
-
-        <a href="#products" class="category-card women-card">
-          <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&q=85" alt="Women's fashion">
-          <div>
-            <span>02 / WOMEN</span>
-            <h3>Women's Collection</h3>
-            <b>Discover →</b>
-          </div>
-        </a>
-
-        <a href="#products" class="category-card">
-          <img src="https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=900&q=85" alt="Luxury textile">
-          <div>
-            <span>03 / HERITAGE</span>
-            <h3>Luxury Shawls</h3>
-            <b>Discover →</b>
-          </div>
-        </a>
-
-        <a href="#products" class="category-card">
-          <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=900&q=85" alt="Fashion clothing">
-          <div>
-            <span>04 / SIGNATURE</span>
-            <h3>Premium Suits</h3>
-            <b>Discover →</b>
-          </div>
-        </a>
-
-      </div>
-    </section>
-
-    <!-- MEN EDITORIAL -->
-    <section class="editorial section" id="men">
-      <div class="editorial-image">
-        <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?w=1100&q=85" alt="Men's elegant fashion">
-      </div>
-
-      <div class="editorial-copy">
-        <span class="eyebrow">THE GENTLEMAN'S EDIT</span>
-        <h2>Elegance in<br>every <i>thread.</i></h2>
-        <p>Discover timeless men's shawls and suits, bringing tradition into contemporary dressing.</p>
-        <a href="#products" class="text-link">Explore Men's Edit →</a>
-      </div>
-    </section>
-
-    <!-- WOMEN EDITORIAL -->
-    <section class="editorial reverse section" id="women">
-      <div class="editorial-image">
-        <img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1100&q=85" alt="Women's traditional fashion">
-      </div>
-
-      <div class="editorial-copy">
-        <span class="eyebrow">THE WOMAN'S EDIT</span>
-        <h2>Grace in<br>every <i>detail.</i></h2>
-        <p>Explore sophisticated women's shawls and suits inspired by timeless elegance.</p>
-        <a href="#products" class="text-link">Explore Women's Edit →</a>
-      </div>
-    </section>
-
-    <!-- LIVE DATABASE COLLECTION -->
-    <section class="collection-section" id="collections">
-
-      <div class="section-heading">
-        <span class="eyebrow">THE FU COLLECTION</span>
-        <h2>Collections That <em>Speak Elegance</em></h2>
-        <p>Explore timeless shawls and suits from FU.</p>
-      </div>
-
-      <div id="products" aria-live="polite">
-        <p class="products-loading">Loading FU collection...</p>
-      </div>
-
-    </section>
-
-    <!-- TRADITIONAL -->
-    <section class="editorial-section" id="traditional">
-      <div class="editorial-image">
-        <img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1000&q=85" alt="Traditional fashion">
-      </div>
-
-      <div class="editorial-content">
-        <span class="eyebrow">TIMELESS HERITAGE</span>
-        <h2>Traditional <em>Elegance</em></h2>
-        <p>Classic designs, rich textures and timeless styles inspired by our heritage.</p>
-        <a class="text-link" href="#products">EXPLORE COLLECTION <span>↗</span></a>
-      </div>
-    </section>
-
-    <!-- WESTERN / FUSION -->
-    <section class="editorial-section reverse" id="western">
-      <div class="editorial-image">
-        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000&q=85" alt="Modern fashion">
-      </div>
-
-      <div class="editorial-content">
-        <span class="eyebrow">A MODERN EXPRESSION</span>
-        <h2>Western & <em>Fusion</em></h2>
-        <p>A contemporary take on fashion, designed for effortless everyday elegance.</p>
-        <a class="text-link" href="#products">DISCOVER THE STYLE <span>↗</span></a>
-      </div>
-    </section>
-
-    <!-- CUSTOM MADE -->
-    <section class="custom-section" id="custom">
-      <div class="custom-content">
-        <span class="eyebrow">MADE AROUND YOUR VISION</span>
-        <h2>Your Style. <em>Your Choice.</em></h2>
-        <p>Have a design in mind? Tell us what you want and our team will discuss your custom order.</p>
-        <a href="#contact" class="gold-button">REQUEST CUSTOM ORDER</a>
-      </div>
-    </section>
-
-    <!-- VIRTUAL ATELIER -->
-    <section class="atelier-section" id="atelier">
-      <div class="atelier-image">
-        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=85" alt="Fashion atelier">
-      </div>
-
-      <div class="atelier-content">
-        <span class="eyebrow">A NEW WAY TO EXPLORE</span>
-        <h2>Virtual Dressing <em>Atelier</em></h2>
-        <p>Explore outfit combinations in our upcoming virtual styling experience.</p>
-        <button type="button" class="gold-button" onclick="showNotice('Virtual Dressing Atelier is coming soon.')">
-          EXPLORE ATELIER
-        </button>
-      </div>
-    </section>
-
-    <!-- OUR STORY -->
-    <section class="story-section" id="story">
-      <span class="eyebrow">THE STORY BEHIND FU</span>
-      <h2>Fashion <em>Unfolded</em></h2>
-      <p>We believe clothing is more than what you wear. It is a reflection of identity, tradition and personal style.</p>
-      <p>FU brings together timeless inspiration and modern expression through carefully selected shawls and suits.</p>
-    </section>
-
-    <!-- CONTACT -->
-    <section class="contact-section" id="contact">
-      <div>
-        <span class="eyebrow">WE'RE HERE TO HELP</span>
-        <h2>Let's <em>Connect</em></h2>
-        <p>Questions about products, sizing or custom orders? Contact our team.</p>
-      </div>
-
-      <form class="contact-form" onsubmit="submitContact(event)">
-        <input type="text" id="contact-name" placeholder="Your Name" required>
-        <input type="tel" id="contact-phone" placeholder="Phone Number" required>
-        <textarea id="contact-message" placeholder="Your Message" rows="4" required></textarea>
-        <button type="submit" class="gold-button">SEND MESSAGE</button>
-      </form>
-    </section>
-
-    <!-- POLICIES -->
-    <section class="policy-strip" id="policies">
-      <div>
-        <h3>Delivery Across Pakistan</h3>
-        <p>Cash on Delivery available nationwide.</p>
-      </div>
-
-      <div>
-        <h3>Free Delivery</h3>
-        <p>On orders above Rs. 10,000.</p>
-      </div>
-
-      <div>
-        <h3>Easy Exchange</h3>
-        <p>Exchange support according to our policy.</p>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="footer-main">
-
-      <div class="footer-brand">
-        <a href="#home" class="footer-logo">FU<span>.</span></a>
-        <p>FASHION UNFOLDED</p>
-        <span>Tradition, Woven in Elegance.</span>
-      </div>
-
-      <div class="footer-links">
-        <h4>EXPLORE</h4>
-        <a href="#collections">Shop Collection</a>
-        <a href="#traditional">Traditional</a>
-        <a href="#western">Western / Fusion</a>
-        <a href="#custom">Custom Made</a>
-      </div>
-
-      <div class="footer-links">
-        <h4>INFORMATION</h4>
-        <a href="#story">Our Story</a>
-        <a href="#policies">Delivery & Exchange</a>
-        <a href="#contact">Contact Us</a>
-        <a href="#contact">My Orders</a>
-      </div>
-
-      <div class="footer-links">
-        <h4>SHOPPING</h4>
-        <p>Cash on Delivery</p>
-        <p>Pakistan-wide Delivery</p>
-        <p>Customer Support</p>
-      </div>
-
-    </div>
-
-    <div class="footer-bottom">
-      <span>© 2026 FU – Fashion Unfolded. All rights reserved.</span>
-      <span>MADE WITH ELEGANCE</span>
-    </div>
-  </footer>
-
-  <!-- CART OVERLAY -->
-  <div class="cart-overlay" id="cart-overlay"></div>
-
-  <!-- CART DRAWER -->
-  <aside class="cart-drawer" id="cart-drawer">
-
-    <div class="cart-header">
-      <h2>Your Bag</h2>
-      <button type="button" onclick="toggleCart()" aria-label="Close cart">×</button>
-    </div>
-
-    <div id="cart-items">
-      <p class="empty-cart">Your bag is currently empty.</p>
-    </div>
-
-    <div class="cart-footer">
-      <div class="cart-total">
-        <span>Subtotal</span>
-        <strong id="cart-total">Rs. 0</strong>
-      </div>
-
-      <button type="button" class="gold-button">
-        PROCEED TO CHECKOUT
-      </button>
-
-      <p>Delivery charges calculated at checkout.</p>
-    </div>
-
-  </aside>
-
-  <!-- SEARCH OVERLAY -->
-  <div class="search-overlay" id="search-overlay">
-    <div class="search-box">
-      <button type="button" class="search-close" onclick="toggleSearch()" aria-label="Close search">×</button>
-      <span class="eyebrow">WHAT ARE YOU LOOKING FOR?</span>
-      <input id="site-search" type="search" placeholder="Search shawls and suits...">
-      <div id="search-results"></div>
-    </div>
-  </div>
-
-  <!-- NOTICE -->
-  <div class="site-notice" id="site-notice" role="status" aria-live="polite"></div>
-
-  <!-- MAIN APP -->
-  <script type="module" src="app.js"></script>
-  <script type="module" src="store.js"></script>
-
-</body>
-  </html>
-  
+/* ===== FU FUNCTIONAL STORE PROTOTYPE ===== */
+button,a{cursor:pointer}
+.nav-links{display:flex;gap:18px;align-items:center}
+.head-actions button,.icon-btn{background:none;border:0;color:var(--muted);font-size:11px;letter-spacing:1px}
+.menu-btn{background:none;border:0}
+.hero{background-image:radial-gradient(ellipse at 76% 40%,#5b4028 0%,#1a120d 42%,#090807 76%)}
+.hero-img{display:none}
+.hero:after{content:"";position:absolute;inset:0 0 0 38%;background:radial-gradient(ellipse at 65% 38%,rgba(197,163,107,.24),transparent 38%),linear-gradient(120deg,transparent 25%,rgba(112,73,39,.18),transparent 70%);pointer-events:none}
+.hero-copy{z-index:2}
+.hero-copy:after{content:"";position:absolute;z-index:-1;right:-340px;top:-90px;width:510px;height:510px;border:1px solid rgba(197,163,107,.25);border-radius:50%;box-shadow:0 0 0 35px rgba(197,163,107,.025),0 0 0 75px rgba(197,163,107,.02)}
+.category{cursor:pointer}
+.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.product{cursor:pointer;overflow:hidden}
+.product-art{display:flex;align-items:center;justify-content:center}
+.product-art:after{content:"";position:absolute;inset:12% 27%;border:1px solid rgba(240,220,180,.18);border-radius:45% 45% 8% 8%;background:linear-gradient(110deg,rgba(255,255,255,.05),rgba(255,255,255,.17),rgba(0,0,0,.25));transform:rotate(-6deg);pointer-events:none}
+.product-art img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.product-info .meta{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.product-info .price{font-weight:600}
+.product-info .quick{display:block;margin-top:12px;color:var(--gold);font-size:9px;letter-spacing:1.5px;text-transform:uppercase}
+.section-toolbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:-18px 0 32px}
+.filter-chip{background:transparent;border:1px solid var(--line);color:var(--muted);padding:9px 15px;font-size:9px;letter-spacing:1.3px;text-transform:uppercase}
+.filter-chip.active,.filter-chip:hover{background:var(--gold);color:#17120d;border-color:var(--gold)}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.action-row .btn{margin-top:0}
+#productView,#collectionView{display:none;min-height:70vh;padding:60px 7%}
+.back-link{display:inline-block;color:var(--gold);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:25px}
+.detail-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:45px;max-width:1150px;margin:auto}
+.gallery-main{height:520px;background:radial-gradient(ellipse,#705538,#211912 68%);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.gallery-main .fabric-shape{width:54%;height:78%;background:linear-gradient(110deg,#1d1711,#a17c4b 35%,#302316 70%,#c2a06c);border-radius:45% 45% 5% 5%;box-shadow:0 25px 65px #090706;transform:rotate(-5deg)}
+.thumb-row{display:flex;gap:10px;margin-top:12px}
+.thumb{height:76px;width:76px;border:1px solid var(--line);background:linear-gradient(120deg,#392819,#987448,#1b140e);cursor:pointer}
+.thumb.active{border:2px solid var(--gold)}
+.detail-copy .eyebrow{margin-bottom:12px}
+.detail-copy h1{font-size:clamp(34px,4vw,54px);line-height:1.08;margin:0 0 14px}
+.detail-price{font-size:20px;color:var(--gold);margin:15px 0}
+.detail-copy p,.detail-copy li{font-size:12px;line-height:1.8;color:var(--muted)}
+.option-label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin:20px 0 9px}
+.option-list{display:flex;gap:8px;flex-wrap:wrap}
+.option{border:1px solid var(--line);background:transparent;color:var(--cream);padding:9px 13px;font-size:10px}
+.option.selected{border-color:var(--gold);background:rgba(197,163,107,.15)}
+.qty-control{display:flex;align-items:center;border:1px solid var(--line);width:max-content}
+.qty-control button{background:none;border:0;color:var(--cream);padding:10px 14px}
+.qty-control span{min-width:28px;text-align:center;font-size:12px}
+.detail-tabs{margin-top:32px;border-top:1px solid var(--line);padding-top:20px}
+.detail-tabs h3{font-size:24px}
+#cartDrawer{position:fixed;z-index:30;right:0;top:0;height:100%;width:min(440px,100%);background:#171310;border-left:1px solid var(--line);padding:26px;transform:translateX(105%);transition:.3s;overflow:auto}
+#cartDrawer.open{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px}
+.drawer-head h2{font-size:30px;margin:0}
+.close-btn{background:none;border:0;color:var(--cream);font-size:25px}
+.cart-line{display:grid;grid-template-columns:72px 1fr auto;gap:12px;padding:17px 0;border-bottom:1px solid var(--line);font-size:11px}
+.cart-thumb{height:82px;background:linear-gradient(120deg,#382819,#a17c4b,#21170f)}
+.cart-line small{display:block;color:var(--muted);margin-top:6px}
+.cart-total{display:flex;justify-content:space-between;margin:20px 0;color:var(--gold)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:40;align-items:center;justify-content:center;padding:18px}
+.modal-bg.show{display:flex}
+.modal{background:#191613;border:1px solid var(--line);width:min(620px,100%);max-height:90vh;overflow:auto;padding:28px}
+.modal h2{font-size:32px;margin:0 0 18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.field label{font-size:9px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold)}
+.field input,.field select,.field textarea{width:100%;background:#0e0c0a;border:1px solid var(--line);color:var(--cream);padding:12px;font:12px 'DM Sans';outline:none}
+.field textarea{min-height:80px;resize:vertical}
+.full{grid-column:1/-1}
+#adminView{display:none;padding:45px 6%;min-height:80vh;background:#100e0c}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.admin-layout{display:grid;grid-template-columns:190px 1fr;gap:25px;margin-top:25px}
+.admin-side{border-right:1px solid var(--line);padding-right:15px}
+.admin-side button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--muted);padding:13px 8px;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.admin-side button.active{color:var(--gold);border-left:2px solid var(--gold);padding-left:14px}
+.admin-panel{background:#191613;border:1px solid var(--line);padding:22px;min-width:0}
+.admin-panel h2{font-size:30px;margin:0 0 20px}
+.admin-table{width:100%;border-collapse:collapse;font-size:10px}
+.admin-table th,.admin-table td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left}
+.admin-table th{color:var(--gold);font-weight:500;letter-spacing:1px;text-transform:uppercase}
+.admin-table button{background:none;border:1px solid var(--line);color:var(--gold);padding:6px 8px;font-size:9px;margin:2px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{background:#100e0c;border:1px solid var(--line);padding:16px}
+.stat small{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:1px}
+.stat strong{display:block;font:25px 'Playfair Display';color:var(--gold);margin-top:8px}
+.admin-note{font-size:10px;color:var(--muted);line-height:1.7;margin-top:14px}
+.empty-state{text-align:center;padding:45px 15px;color:var(--muted);font-size:12px}
+#toast{position:fixed;z-index:80;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--gold);color:#17120d;padding:12px 18px;font-size:11px;transition:.25s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+footer a{cursor:pointer}
+@media(max-width:760px){
+ .nav-links{display:none;position:absolute;top:70px;left:0;right:0;background:#100e0c;padding:20px 7%;flex-direction:column;align-items:flex-start;border-bottom:1px solid var(--line)}
+ .nav-links.open{display:flex}
+ .detail-grid{grid-template-columns:1fr;gap:25px}
+ .gallery-main{height:390px}
+ .admin-layout{grid-template-columns:1fr}
+ .admin-side{border:0;border-bottom:1px solid var(--line);display:flex;overflow:auto;padding:0}
+ .admin-side button{white-space:nowrap;width:auto}
+ .admin-panel{overflow:auto}
+ .form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .stat-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+ .category-grid{grid-template-columns:1fr 1fr}
+ .category{height:230px;padding:16px}
+ .category .cat-content h3{font-size:23px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .product-art{height:185px}
+ .product-info{padding:12px}
+ .product-info h3{font-size:16px}
+ section{padding:65px 5%}
+ .sale-banner{padding:0 5% 60px}
+ .sale-inner{padding:35px 7%}
+ .split{grid-template-columns:1fr}
+ .experience{grid-template-columns:1fr;gap:25px}
+ .experience-visual{height:280px}
+ .benefits{padding:20px 4%}
+ #productView,#collectionView{padding:35px 5%}
+ .gallery-main{he
