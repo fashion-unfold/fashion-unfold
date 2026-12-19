@@ -248,17 +248,29 @@ function showApp(email){
  $("logoutBtn").classList.remove("hidden");
  $("userLabel").textContent=email||"FU Admin";
 }
+
 async function verifyAdmin(){
  const {data:{user},error}=await supabase.auth.getUser();
- if(error||!user){showLogin();return false;}
- const {data,error:roleError}=await supabase.from("admin_users")
-  .select("role").eq("user_id",user.id).maybeSingle();
- if(roleError||!data||data.role!=="admin"){
-  await supabase.auth.signOut();showLogin();
-  $("loginError").textContent="This account is not authorised as FU admin.";
+
+ if(error || !user){
+  showLogin();
   return false;
  }
- showApp(user.email);await loadAll();return true;
+
+ const {data,isAdmin,error:adminError} =
+  await supabase.rpc("is_fu_admin");
+
+ if(adminError || data !== true){
+  showLogin();
+  $("loginError").textContent =
+   "Admin verification failed: " +
+   (adminError?.message || "Admin access denied.");
+  return false;
+ }
+
+ showApp(user.email);
+ await loadAll();
+ return true;
 }
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("loginError").textContent="Signing in...";
