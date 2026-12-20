@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
     "id", "product_code", "name", "gender", "style_type", "product_type",
     "category", "selling_price", "original_price", "is_new_arrival",
     "is_featured", "description", "fabric", "sizes", "colors", "main_image",
-    "gallery_images", "tags", "stock_quantity", "created_at"
+    "gallery_images", "tags", "in_stock", "created_at"
   ].join(",");
 
   try {
