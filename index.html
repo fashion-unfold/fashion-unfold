@@ -541,6 +541,12 @@ function applyFUStorefrontSettings(s={},editMode=false) {
   applyFUHeroLayout(s.heroLayout,editMode);
   const hero=document.querySelector(".hero-visual");
   if(hero){if(heroImage){hero.style.backgroundImage="linear-gradient(#17171322,#17171322),url("+JSON.stringify(heroImage)+")";hero.style.backgroundSize="cover";hero.style.backgroundPosition="center";hero.classList.add("has-admin-image")}else{hero.style.backgroundImage="";hero.classList.remove("has-admin-image")}}
+  const storyImage=pickImages(s.storyImages)[0];
+  const storyVisual=document.querySelector(".editorial-art");
+  if(storyVisual){
+    if(storyImage){storyVisual.style.backgroundImage="linear-gradient(#17171322,#17171322),url("+JSON.stringify(storyImage)+")";storyVisual.style.backgroundSize="cover";storyVisual.style.backgroundPosition="center";storyVisual.classList.add("has-admin-image");}
+    else{storyVisual.style.backgroundImage="";storyVisual.classList.remove("has-admin-image");}
+  }
   const categoryKeys=["categoryMenImages","categoryWomenImages","categoryShawlsImages","categorySuitsImages","categoryTraditionalImages","categoryWesternImages"];
   document.querySelectorAll(".category-card").forEach((card,i)=>{const url=pickImages(s[categoryKeys[i]])[0];if(url){card.classList.add("has-admin-image");card.style.setProperty("--card-bg",'linear-gradient(0deg,#161713d9,transparent 67%),url('+JSON.stringify(url)+') center/cover');}else{card.classList.remove("has-admin-image");card.style.removeProperty("--card-bg");}});
   if(s.footerLine){const bottom=document.querySelector(".footer-bottom span:first-child");if(bottom)bottom.textContent=s.footerLine}
