@@ -537,7 +537,8 @@ function applyFUStorefrontSettings(s={},editMode=false) {
   if(s.accent)document.documentElement.style.setProperty("--gold",String(s.accent));
   if(s.pageBg)document.documentElement.style.setProperty("--paper",String(s.pageBg));
   const pickImages=value=>Array.isArray(value)?value.map(x=>typeof x==="string"?x:x?.data).filter(x=>typeof x==="string"&&x.length):[];
-  const heroImage=pickImages(s.heroImages)[0];\n  applyFUHeroLayout(s.heroLayout,editMode);
+  const heroImage=pickImages(s.heroImages)[0];
+  applyFUHeroLayout(s.heroLayout,editMode);
   const hero=document.querySelector(".hero-visual");
   if(hero){if(heroImage){hero.style.backgroundImage="linear-gradient(#17171322,#17171322),url("+JSON.stringify(heroImage)+")";hero.style.backgroundSize="cover";hero.style.backgroundPosition="center";hero.classList.add("has-admin-image")}else{hero.style.backgroundImage="";hero.classList.remove("has-admin-image")}}
   const categoryKeys=["categoryMenImages","categoryWomenImages","categoryShawlsImages","categorySuitsImages","categoryTraditionalImages","categoryWesternImages"];
