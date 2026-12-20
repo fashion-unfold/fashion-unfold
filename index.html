@@ -289,8 +289,10 @@ function fillGrid(id, list) {
   const root = $(id);
   if (!root) return;
   const section=root.closest(".section");
-  if(section)section.hidden=!list.length;
-  root.innerHTML = list.length ? list.map(card).join("") : "";
+  const keepCuratedSectionVisible=id==="newProducts"||id==="bestProducts";
+  if(section)section.hidden=!list.length&&!keepCuratedSectionVisible;
+  const emptyMessage=id==="newProducts"?"New arrivals are coming soon.":id==="bestProducts"?"Our best picks are being curated.":"";
+  root.innerHTML = list.length ? list.map(card).join("") : keepCuratedSectionVisible?'<p class="empty">'+emptyMessage+'</p>':"";
   root.querySelectorAll("[data-open-product]").forEach(el => el.addEventListener("click", event => {
     if (event.target.closest("[data-quick-add]")) return;
     openProduct(el.dataset.openProduct);
