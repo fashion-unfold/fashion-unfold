@@ -606,45 +606,55 @@ function applyFUStorefrontSettings(s={},editMode=false) {
   try{localStorage.setItem("fu_storefront_image_cache_v1",JSON.stringify({hero:heroImage||"",story:pickImages(s.storyImages)[0]||"",atelier:pickImages(s.atelierImages)[0]||"",categories:categoryImageUrls}));}catch(error){console.warn("FU image cache could not be saved:",error)}
   if(s.footerLine){const bottom=document.querySelector(".footer-bottom span:first-child");if(bottom)bottom.textContent=s.footerLine}
 }
-async function loadFUStorefrontSettings() {
-  try {
-    const {data,error}=await supabase.from("site_settings").select("settings").eq("id","main").maybeSingle();
-    if(error)throw error;
-    const all=data?.settings||{};
-    const store=all.storefront||all.store||{};
-    applyFUStorefrontSettings(store);
-  } catch(error) { console.warn("FU storefront settings could not be loaded:",error); }
+const FU_CATALOG_CACHE_KEY = "fu_public_catalog_v1";
+function applyPublicCatalog(payload) {
+  products = (Array.isArray(payload?.products) ? payload.products : []).map(mapProduct);
+  const activeIds = new Set(products.map(product => String(product.id)));
+  cart = cart.filter(item => activeIds.has(String(item.id)));
+  try { localStorage.setItem("fu_cart", JSON.stringify(cart)); } catch (_) {}
+  applyFUStorefrontSettings(payload?.settings?.storefront || payload?.settings?.store || {});
+  renderHome();
+  if ($("collectionView")?.classList.contains("active")) applyCollectionFilters();
+  if ($("searchOverlay")?.classList.contains("show") && $("siteSearchInput")?.value) renderSearchResults($("siteSearchInput").value);
+  renderCart();
 }
-window.addEventListener("message",event=>{
-  if(event.origin!==window.location.origin)return;
-  const msg=event.data||{};
-  if(msg.type!=="FU_ADMIN_PREVIEW_UPDATE")return;
-  if(Array.isArray(msg.products)){products=msg.products.map(mapProduct);renderHome();if($("collectionView")?.classList.contains("active"))applyCollectionFilters();}
-  if(msg.store)applyFUStorefrontSettings(msg.store,Boolean(msg.editMode));
-});
-async function loadProducts() {
+async function loadCatalog() {
   const placeholders = ["menProducts","womenProducts","shawlProducts","suitProducts","traditionalProducts","westernProducts","newProducts","bestProducts"];
-  placeholders.forEach(id => { if ($(id)) $(id).innerHTML = '<p class="empty">Loading FU collection…</p>'; });
+  let cached = null;
   try {
-    const { data, error } = await supabase.from("products").select("*").eq("is_active",true).order("created_at",{ascending:false});
-    if (error) throw error;
-    products = (data || []).map(mapProduct);
-    const activeIds = new Set(products.map(product => String(product.id)));
-    cart = cart.filter(item => activeIds.has(String(item.id)));
-    localStorage.setItem("fu_cart", JSON.stringify(cart));
-    renderHome();
-    if ($("collectionView")?.classList.contains("active")) applyCollectionFilters();
-    if ($("searchOverlay")?.classList.contains("show") && $("siteSearchInput")?.value) renderSearchResults($("siteSearchInput").value);
-    renderCart();
-    if (!products.length) toast("No active FU products are published yet.");
+    const saved = JSON.parse(localStorage.getItem(FU_CATALOG_CACHE_KEY) || "null");
+    if (saved && Array.isArray(saved.products) && Number(saved.savedAt) > 0) {
+      cached = saved;
+      applyPublicCatalog(saved);
+    }
+  } catch (_) {}
+
+  if (!cached) placeholders.forEach(id => {
+    if ($(id)) $(id).innerHTML = '<p class="empty">Loading FU collection…</p>';
+  });
+
+  try {
+    const response = await fetch("/api/catalog", { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("Catalogue request failed (" + response.status + ")");
+    const payload = await response.json();
+    if (!Array.isArray(payload.products)) throw new Error("Invalid catalogue response");
+    applyPublicCatalog(payload);
+    try {
+      localStorage.setItem(FU_CATALOG_CACHE_KEY, JSON.stringify({
+        products: payload.products,
+        settings: payload.settings || {},
+        savedAt: Date.now()
+      }));
+    } catch (_) {}
   } catch (error) {
-    console.error("FU products could not be loaded:",error);
-    placeholders.forEach(id => { if ($(id)) $(id).innerHTML = '<p class="empty">Products could not be loaded. Please refresh later.</p>'; });
-    $("collectionProducts").innerHTML = '<div class="empty">Products could not be loaded. Please try again later.</div>';
-    toast("Could not load FU products from the store.");
+    console.error("FU catalogue could not be loaded:", error);
+    if (!cached) {
+      placeholders.forEach(id => {
+        if ($(id)) $(id).innerHTML = '<p class="empty">The FU collection is temporarily unavailable. Please try again shortly.</p>';
+      });
+    }
   }
 }
-
 // Expose handlers used by the existing HTML buttons.
 Object.assign(window,{showHome,scrollToId,toggleMenu,closeMenu,toggleSearch,closeSearch,showCollection,openProduct,backFromProduct,changeDetailQty,addCurrentToCart,buyCurrent,openCart,closeCart,checkoutDemo,quickAdd,removeCart,openWhatsApp,orderOnWhatsApp,saveCartReminder,toggleSortMenu,chooseSort,resetFilters});
 
@@ -657,7 +667,6 @@ window.addEventListener("scroll",closeSortMenu,{passive:true});
 $("drawerBackdrop")?.addEventListener("click",closeCart);
 updateAtelierDisplay();
 renderCart();
-loadProducts();
-loadFUStorefrontSettings();
+loadCatalog();
 </script>
 </body></html>
