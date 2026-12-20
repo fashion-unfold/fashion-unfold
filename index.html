@@ -448,6 +448,63 @@ function updateAtelierDisplay() {
   fabric.addEventListener("pointerup", () => down = false);
   fabric.addEventListener("pointercancel", () => down = false);
 }
+
+function applyFUStorefrontSettings(s={}) {
+  const setText=(selector,value,html=false)=>{if(value===undefined||value===null)return;const el=document.querySelector(selector);if(!el)return;el[html?"innerHTML":"textContent"]=html?escapeHTML(value).replace(/\\n/g,"<br>"):String(value)};
+  setText(".announcement",s.announcement);
+  setText(".brand-mark",s.brandName);
+  setText(".brand-sub",s.brandTagline);
+  const nav=document.querySelectorAll(".nav a");
+  [[0,s.navShop],[1,s.navMen],[2,s.navWomen],[3,s.navStory],[4,s.navHome]].forEach(([i,v])=>{if(v!==undefined&&nav[i])nav[i].textContent=String(v)});
+  setText(".hero-copy .eyebrow",s.heroEyebrow);
+  setText(".hero-copy h1",s.heroTitle,true);
+  setText(".hero-copy p",s.heroText);
+  setText(".hero-buttons .btn:first-child",s.heroButton);
+  setText(".hero-buttons .btn:last-child",s.heroSecondaryButton);
+  setText("#collections .section-head .eyebrow",s.studioEyebrow);
+  setText("#collections .section-head h2",s.studioTitle,true);
+  setText("#collections .section-head p",s.studioDescription);
+  setText("#new .section-head .eyebrow",s.newEyebrow);
+  setText("#new .section-head h2",s.newTitle);
+  setText("#best .section-head .eyebrow",s.bestEyebrow);
+  setText("#best .section-head h2",s.bestTitle);
+  setText(".editorial-copy .eyebrow",s.storyEyebrow);
+  setText(".editorial-copy h2",s.storyTitle,true);
+  setText(".editorial-copy p",s.storyText);
+  const footer=document.querySelector(".footer-inner");
+  if(footer){
+    setText(".footer-inner > div:first-child h3",s.footerLogo);
+    setText(".footer-inner > div:first-child p",s.footerAbout);
+    setText(".footer-inner > div:nth-child(2) .eyebrow",s.footerExploreTitle);
+    setText(".footer-inner > div:nth-child(4) .eyebrow",s.footerCareTitle);
+    setText(".footer-inner > div:nth-child(4) a:last-child",s.footerContact);
+  }
+  if(s.accent)document.documentElement.style.setProperty("--gold",String(s.accent));
+  if(s.pageBg)document.documentElement.style.setProperty("--paper",String(s.pageBg));
+  const pickImages=value=>Array.isArray(value)?value.map(x=>typeof x==="string"?x:x?.data).filter(x=>typeof x==="string"&&x.length):[];
+  const heroImage=pickImages(s.heroImages)[0];
+  const hero=document.querySelector(".hero-visual");
+  if(hero){if(heroImage){hero.style.backgroundImage="linear-gradient(#17171322,#17171322),url("+JSON.stringify(heroImage)+")";hero.style.backgroundSize="cover";hero.style.backgroundPosition="center";hero.classList.add("has-admin-image")}else{hero.style.backgroundImage="";hero.classList.remove("has-admin-image")}}
+  const categoryKeys=["categoryMenImages","categoryWomenImages","categoryShawlsImages","categorySuitsImages","categoryTraditionalImages","categoryWesternImages"];
+  document.querySelectorAll(".category-card").forEach((card,i)=>{const url=pickImages(s[categoryKeys[i]])[0];if(url)card.style.setProperty("--card-bg",'linear-gradient(0deg,#161713d9,transparent 67%),url('+JSON.stringify(url)+') center/cover');});
+  if(s.footerLine){const bottom=document.querySelector(".footer-bottom span:first-child");if(bottom)bottom.textContent=s.footerLine}
+}
+async function loadFUStorefrontSettings() {
+  try {
+    const {data,error}=await supabase.from("site_settings").select("settings").eq("id","main").maybeSingle();
+    if(error)throw error;
+    const all=data?.settings||{};
+    const store=all.storefront||all.store||{};
+    applyFUStorefrontSettings(store);
+  } catch(error) { console.warn("FU storefront settings could not be loaded:",error); }
+}
+window.addEventListener("message",event=>{
+  if(event.origin!==window.location.origin)return;
+  const msg=event.data||{};
+  if(msg.type!=="FU_ADMIN_PREVIEW_UPDATE")return;
+  if(Array.isArray(msg.products)){products=msg.products.map(mapProduct);renderHome();if($("collectionView")?.classList.contains("active"))applyCollectionFilters();}
+  if(msg.store)applyFUStorefrontSettings(msg.store);
+});
 async function loadProducts() {
   const placeholders = ["menProducts","womenProducts","shawlProducts","suitProducts","traditionalProducts","westernProducts","newProducts","bestProducts"];
   placeholders.forEach(id => { if ($(id)) $(id).innerHTML = '<p class="empty">Loading FU collection…</p>'; });
@@ -484,5 +541,6 @@ $("drawerBackdrop")?.addEventListener("click",closeCart);
 updateAtelierDisplay();
 renderCart();
 loadProducts();
+loadFUStorefrontSettings();
 </script>
 </body></html>
