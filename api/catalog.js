@@ -4,7 +4,8 @@
 // burst of visitors does not make every browser query Supabase independently.
 const SUPABASE_URL = "https://njqrfwpzcpdacjutbrws.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_pMfAOMhVRmkAlOKlKJsmgw_bT64_-js";
-const CACHE = "public, s-maxage=30, stale-while-revalidate=120";
+const CDN_CACHE = "public, s-maxage=60, stale-while-revalidate=300";
+const BROWSER_CACHE = "public, max-age=0, must-revalidate";
 
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") {
@@ -13,8 +14,8 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  res.setHeader("Cache-Control", CACHE);
-  res.setHeader("Vercel-CDN-Cache-Control", CACHE);
+  res.setHeader("Cache-Control", BROWSER_CACHE);
+  res.setHeader("Vercel-CDN-Cache-Control", CDN_CACHE);
   res.setHeader("Content-Type", "application/json; charset=utf-8");
 
   const headers = {
@@ -41,6 +42,7 @@ module.exports = async function handler(req, res) {
       const detail = await failed.text();
       console.error("FU catalogue upstream error:", failed.status, detail.slice(0, 500));
       res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Vercel-CDN-Cache-Control", "no-store");
       return res.status(502).json({ error: "Catalogue temporarily unavailable" });
     }
 
@@ -56,6 +58,7 @@ module.exports = async function handler(req, res) {
   } catch (error) {
     console.error("FU catalogue request failed:", error);
     res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Vercel-CDN-Cache-Control", "no-store");
     return res.status(503).json({ error: "Catalogue temporarily unavailable" });
   }
 };
