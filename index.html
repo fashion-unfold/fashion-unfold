@@ -3,20 +3,37 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#211f1a"><title>FU — Fashion Unfolded</title>
+<link rel="preconnect" href="https://njqrfwpzcpdacjutbrws.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="//njqrfwpzcpdacjutbrws.supabase.co">
 <script>
 (function(){
   try{
     var saved=JSON.parse(localStorage.getItem("fu_storefront_image_cache_v1")||"{}");
     var root=document.documentElement;
-    function url(value){return typeof value==="string"&&value?'url('+JSON.stringify(value)+')':"";}
-    function set(name,value){var u=url(value);if(u)root.style.setProperty(name,u);}
+    function valid(value){return typeof value==="string"&&/^https?:\\/\\//i.test(value);}
+    function set(name,value){if(valid(value))root.style.setProperty(name,'url('+JSON.stringify(value)+')');}
+    function preload(value,priority){
+      if(!valid(value))return;
+      var link=document.createElement("link");
+      link.rel="preload";link.as="image";link.href=value;
+      if(priority)link.fetchPriority=priority;
+      document.head.appendChild(link);
+    }
     set("--fu-hero-image",saved.hero);
     set("--fu-story-image",saved.story);
     set("--fu-atelier-image",saved.atelier);
-    (saved.categories||[]).forEach(function(value,i){
-      if(typeof value==="string"&&value)root.style.setProperty("--fu-category-"+i,'linear-gradient(0deg,#161713d9,transparent 67%),url('+JSON.stringify(value)+') center/cover no-repeat');
-    });
-    if(saved.hero||saved.story||saved.atelier||(saved.categories||[]).some(Boolean))root.classList.add("fu-has-cached-images");
+    preload(saved.hero,"high");
+    if(Array.isArray(saved.categories)){
+      var firstCount=window.matchMedia&&window.matchMedia("(max-width:650px)").matches?2:4;
+      saved.categories.forEach(function(value,i){
+        if(valid(value)){
+          root.style.setProperty("--fu-category-"+i,'linear-gradient(0deg,#161713d9,transparent 67%),url('+JSON.stringify(value)+') center/cover no-repeat');
+          if(i<firstCount)preload(value,"low");
+        }
+      });
+    }
+    if(saved.hero)root.classList.add("fu-cached-hero");
+    if(saved.story||saved.atelier||(saved.categories||[]).some(Boolean))root.classList.add("fu-has-cached-images");
   }catch(_){}
 })();
 </script>
@@ -92,7 +109,8 @@ html.fu-has-cached-images .editorial-band .editorial-copy .btn{background:#f3f0e
 .hero-buttons{position:absolute;inset:0;display:block;margin:0!important;pointer-events:none}.hero-buttons .btn{position:absolute;pointer-events:auto;white-space:nowrap}
 .hero-caption{z-index:3;right:5%;bottom:5%;text-shadow:0 2px 12px #0009;pointer-events:none}
 .hero-copy h1,.hero-copy p,.hero-buttons .btn{transition:left .08s linear,top .08s linear}
-.category-card.has-admin-image .category-art{display:none!important}
+.category-card .category-art{display:none!important}
+.hero-visual.has-admin-image:before,.hero-visual.has-admin-image:after,html.fu-cached-hero .hero-visual:before,html.fu-cached-hero .hero-visual:after{display:none!important}
 body.fu-hero-editing .hero-copy h1,body.fu-hero-editing .hero-copy p,body.fu-hero-editing .hero-buttons .btn{outline:1px dashed #d6b875;outline-offset:7px;cursor:move;touch-action:none;user-select:none}
 @media(max-width:900px){.hero{aspect-ratio:3/4}.hero-copy{background:linear-gradient(90deg,rgba(18,18,16,.68),rgba(18,18,16,.38) 78%,rgba(18,18,16,.16))}.hero-copy h1{width:78%;font-size:clamp(40px,9vw,66px)}.hero-copy p{width:74%;font-size:14px}.hero-buttons{max-width:none;gap:8px}.hero-visual{background-position:center center}.hero-caption{font-size:12px;bottom:4%}}
 @media(max-width:650px){.hero{aspect-ratio:3/4;min-height:0;height:auto}.hero-copy h1{width:82%;font-size:clamp(38px,9vw,54px);line-height:.98}.hero-copy p{width:82%;font-size:13px;line-height:1.5}.hero-buttons{max-width:none;display:block;gap:8px}.hero-buttons .btn{padding:11px 12px;font-size:8px;letter-spacing:.09em}}
@@ -166,8 +184,6 @@ body.fu-hero-editing .hero-copy h1,body.fu-hero-editing .hero-copy p,body.fu-her
 <footer class="footer"><div class="footer-inner"><div><h3>FU</h3><div class="eyebrow">Fashion Unfolded</div><p>Tradition, woven in elegance.<br>A considered edit of shawls and suits.</p></div><div><div class="eyebrow">Explore</div><a href="#" onclick="showCollection('Men');return false">Men</a><a href="#" onclick="showCollection('Women');return false">Women</a><a href="#" onclick="showCollection('Shawls');return false">Shawls</a><a href="#" onclick="showCollection('Suits');return false">Suits</a></div><div><div class="eyebrow">Discover</div><a href="#" onclick="showCollection('Traditional');return false">Traditional</a><a href="#" onclick="showCollection('Western');return false">Western</a><a href="#" onclick="showCollection('New Arrivals');return false">New Arrivals</a><a href="#atelier" onclick="showHome();scrollToId('atelier')">Virtual Atelier</a></div><div><div class="eyebrow">Support</div><a href="#">Shipping & Delivery</a><a href="#">Exchange Policy</a><a href="#">Contact FU</a></div></div><div class="footer-bottom"><span>© 2026 FU — Fashion Unfolded</span><span>Designed for timeless dressing.</span></div></footer>
 <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeCart()"></div><aside class="drawer" id="cartDrawer"><div class="drawer-head"><h3>Your Bag</h3><button class="close-btn" onclick="closeCart()">×</button></div><div id="cartItems"></div><div class="cart-total"><span>Subtotal</span><strong id="cartTotal">PKR 0</strong></div><button class="btn" onclick="checkoutDemo()">Proceed to Checkout</button><div class="reminder-box"><h4>Save your bag</h4><p>Enter your number and consent to request a Sunday WhatsApp cart reminder. This prototype only stores the request locally; no message is sent.</p><input type="tel" id="reminderPhone" placeholder="WhatsApp number with country code"><label><input type="checkbox" id="reminderConsent"> I agree to receive a weekly WhatsApp reminder about this saved cart. I can opt out later.</label><button class="btn small" style="margin-top:12px;width:100%" onclick="saveCartReminder()">Save reminder request</button></div><p style="font-size:9px;color:var(--muted);line-height:1.6">Checkout is a front-end demonstration only. No payment or order is submitted.</p></aside><button class="whatsapp-float" onclick="openWhatsApp()" aria-label="Chat with FU on WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.2A12.5 12.5 0 0 0 5.2 22l-1.5 5.5 5.7-1.5A12.5 12.5 0 1 0 16 3.2Zm0 22.7c-2 0-3.9-.5-5.5-1.6l-.4-.2-3.4.9.9-3.3-.3-.4a10.2 10.2 0 1 1 8.7 4.6Zm5.6-7.6c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.3 8.3 0 0 1-2.5-1.5 9.2 9.2 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.1 1.4 3.3c.2.2 2.3 3.6 5.7 5 .8.3 1.4.5 1.9.6.8.2 1.5.2 2.1.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4Z"/></svg></button><div class="toast" id="toast"></div>
 <script type="module">
-import { supabase } from "./supabase-config.js";
-
 const $ = id => document.getElementById(id);
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const money = value => "PKR " + Number(value || 0).toLocaleString("en-PK");
