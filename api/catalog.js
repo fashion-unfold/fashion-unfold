@@ -32,8 +32,8 @@ module.exports = async function handler(req, res) {
 
   try {
     const [productsResponse, settingsResponse] = await Promise.all([
-      fetch(SUPABASE_URL + "/rest/v1/products?select=" + productFields + "&is_active=eq.true&order=created_at.desc", { headers }),
-      fetch(SUPABASE_URL + "/rest/v1/site_settings?select=settings&id=eq.main&limit=1", { headers })
+      fetch(SUPABASE_URL + "/rest/v1/public_storefront_products?select=" + productFields + "&order=created_at.desc", { headers }),
+      fetch(SUPABASE_URL + "/rest/v1/public_storefront_settings?select=storefront&limit=1", { headers })
     ]);
 
     if (!productsResponse.ok || !settingsResponse.ok) {
@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       products: Array.isArray(products) ? products : [],
-      settings: settingsRows?.[0]?.settings || {}
+      settings: settingsRows?.[0]?.storefront || {}
     });
   } catch (error) {
     console.error("FU catalogue request failed:", error);
