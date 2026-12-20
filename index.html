@@ -62,13 +62,13 @@ main{min-height:65vh}.hero{min-height:610px;display:grid;grid-template-columns:1
 .hero-copy{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;box-sizing:border-box;padding:0!important;margin:0!important;display:block!important;background:linear-gradient(90deg,rgba(18,18,16,.70) 0%,rgba(18,18,16,.42) 48%,rgba(18,18,16,.08) 100%);z-index:2}
 .hero-copy h1{position:absolute;left:6%;top:22%;width:58%;max-width:690px;margin:0!important;font-size:clamp(42px,6.5vw,92px);line-height:.98}
 .hero-copy p{position:absolute;left:6%;top:61%;width:48%;max-width:500px;margin:0!important;font-size:clamp(12px,1.2vw,16px);line-height:1.6}
-.hero-buttons{position:absolute;left:6%;top:80%;display:flex;gap:11px;flex-wrap:wrap;margin:0!important}
+.hero-buttons{position:absolute;inset:0;display:block;margin:0!important;pointer-events:none}.hero-buttons .btn{position:absolute;pointer-events:auto;white-space:nowrap}
 .hero-caption{z-index:3;right:5%;bottom:5%;text-shadow:0 2px 12px #0009;pointer-events:none}
 .hero-copy h1,.hero-copy p,.hero-buttons{transition:left .08s linear,top .08s linear}
 .category-card.has-admin-image .category-art{display:none!important}
 body.fu-hero-editing .hero-copy h1,body.fu-hero-editing .hero-copy p,body.fu-hero-editing .hero-buttons{outline:1px dashed #d6b875;outline-offset:7px;cursor:move;touch-action:none;user-select:none}
-@media(max-width:900px){.hero{aspect-ratio:3/4}.hero-copy{background:linear-gradient(90deg,rgba(18,18,16,.68),rgba(18,18,16,.38) 78%,rgba(18,18,16,.16))}.hero-copy h1{width:78%;font-size:clamp(40px,9vw,66px)}.hero-copy p{width:74%;font-size:14px}.hero-buttons{max-width:90%;gap:8px}.hero-visual{background-position:center center}.hero-caption{font-size:12px;bottom:4%}}
-@media(max-width:650px){.hero{aspect-ratio:3/4;min-height:0;height:auto}.hero-copy h1{width:82%;font-size:clamp(38px,9vw,54px);line-height:.98}.hero-copy p{width:82%;font-size:13px;line-height:1.5}.hero-buttons{max-width:88%;display:flex;flex-direction:row;gap:8px}.hero-buttons .btn{padding:11px 12px;font-size:8px;letter-spacing:.09em}}
+@media(max-width:900px){.hero{aspect-ratio:3/4}.hero-copy{background:linear-gradient(90deg,rgba(18,18,16,.68),rgba(18,18,16,.38) 78%,rgba(18,18,16,.16))}.hero-copy h1{width:78%;font-size:clamp(40px,9vw,66px)}.hero-copy p{width:74%;font-size:14px}.hero-buttons{max-width:none;gap:8px}.hero-visual{background-position:center center}.hero-caption{font-size:12px;bottom:4%}}
+@media(max-width:650px){.hero{aspect-ratio:3/4;min-height:0;height:auto}.hero-copy h1{width:82%;font-size:clamp(38px,9vw,54px);line-height:.98}.hero-copy p{width:82%;font-size:13px;line-height:1.5}.hero-buttons{max-width:none;display:block;gap:8px}.hero-buttons .btn{padding:11px 12px;font-size:8px;letter-spacing:.09em}}
 </style>
 </head>
 <body>
@@ -466,13 +466,13 @@ function updateAtelierDisplay() {
 }
 
 let fuHeroEditMode=false,fuHeroDragBound=false,fuHeroSuppressClick=false;
-const FU_HERO_DEFAULT_LAYOUT={ratio:"portrait-3-4",elements:{title:{x:6,y:22},description:{x:6,y:61},buttons:{x:6,y:80}}};
-function fuHeroLayoutValue(layout){const base=JSON.parse(JSON.stringify(FU_HERO_DEFAULT_LAYOUT));if(!layout||typeof layout!=="object")return base;base.ratio=layout.ratio||base.ratio;for(const key of ["title","description","buttons"]){const p=layout.elements&&layout.elements[key];if(p){base.elements[key]={x:Math.max(0,Math.min(94,Number(p.x??base.elements[key].x))),y:Math.max(0,Math.min(94,Number(p.y??base.elements[key].y)))}}}return base}
+const FU_HERO_DEFAULT_LAYOUT={ratio:"portrait-3-4",elements:{title:{x:6,y:22},description:{x:6,y:61},primaryButton:{x:6,y:80},secondaryButton:{x:34,y:80}}};
+function fuHeroLayoutValue(layout){const base=JSON.parse(JSON.stringify(FU_HERO_DEFAULT_LAYOUT));if(!layout||typeof layout!=="object")return base;base.ratio=layout.ratio||base.ratio;for(const key of ["title","description","primaryButton","secondaryButton"]){const p=layout.elements&&layout.elements[key];if(p){base.elements[key]={x:Math.max(0,Math.min(94,Number(p.x??base.elements[key].x))),y:Math.max(0,Math.min(94,Number(p.y??base.elements[key].y)))}}}return base}
 function applyFUHeroLayout(layout,editMode){
  const hero=document.querySelector(".hero"),copy=document.querySelector(".hero-copy");if(!hero||!copy)return;
  const data=fuHeroLayoutValue(layout);const ratios={"landscape-16-9":"16 / 9","portrait-4-5":"4 / 5","portrait-3-4":"3 / 4","auto":"auto"};
  hero.style.aspectRatio=ratios[data.ratio]||"3 / 4";hero.style.minHeight=data.ratio==="auto"?"clamp(620px,78vh,900px)":"0";
- const els={title:copy.querySelector("h1"),description:copy.querySelector("p"),buttons:copy.querySelector(".hero-buttons")};
+ const els={title:copy.querySelector("h1"),description:copy.querySelector("p"),primaryButton:copy.querySelector(".hero-buttons .btn:first-child"),secondaryButton:copy.querySelector(".hero-buttons .btn:last-child")};
  Object.entries(els).forEach(([key,el])=>{if(!el)return;const pos=data.elements[key];el.style.left=pos.x+"%";el.style.top=pos.y+"%";});
  setFUHeroEditMode(Boolean(editMode));
 }
@@ -480,32 +480,31 @@ function setFUHeroEditMode(enabled){
  fuHeroEditMode=Boolean(enabled);document.body.classList.toggle("fu-hero-editing",fuHeroEditMode);
  const hero=document.querySelector(".hero");if(!hero||fuHeroDragBound)return;fuHeroDragBound=true;
  let active=null,startX=0,startY=0,baseX=0,baseY=0,rect=null;
- const keyFor=target=>target.closest(".hero-copy h1")?"title":target.closest(".hero-copy p")?"description":target.closest(".hero-buttons")?"buttons":null;
+ const keyFor=target=>target.closest(".hero-copy h1")?"title":target.closest(".hero-copy p")?"description":target.closest(".hero-buttons .btn:first-child")?"primaryButton":target.closest(".hero-buttons .btn:last-child")?"secondaryButton":null;
  hero.addEventListener("pointerdown",event=>{
   if(!fuHeroEditMode)return;const key=keyFor(event.target);if(!key)return;
   event.preventDefault();event.stopPropagation();active=key;rect=hero.getBoundingClientRect();startX=event.clientX;startY=event.clientY;
-  const el=hero.querySelector(key==="title"?".hero-copy h1":key==="description"?".hero-copy p":".hero-buttons");
-  baseX=parseFloat(el.style.left)||6;baseY=parseFloat(el.style.top)||(key==="title"?22:key==="description"?61:80);
+  const selector=key==="title"?".hero-copy h1":key==="description"?".hero-copy p":key==="primaryButton"?".hero-buttons .btn:first-child":".hero-buttons .btn:last-child";
+  const el=hero.querySelector(selector);baseX=parseFloat(el.style.left)||6;baseY=parseFloat(el.style.top)||(key==="title"?22:key==="description"?61:80);
   try{hero.setPointerCapture(event.pointerId)}catch(_){}
  },true);
  hero.addEventListener("pointermove",event=>{
   if(!fuHeroEditMode||!active||!rect)return;event.preventDefault();
-  const el=hero.querySelector(active==="title"?".hero-copy h1":active==="description"?".hero-copy p":".hero-buttons");
-  const x=Math.max(0,Math.min(94,baseX+(event.clientX-startX)/rect.width*100));
-  const y=Math.max(0,Math.min(94,baseY+(event.clientY-startY)/rect.height*100));
+  const selector=active==="title"?".hero-copy h1":active==="description"?".hero-copy p":active==="primaryButton"?".hero-buttons .btn:first-child":".hero-buttons .btn:last-child";
+  const el=hero.querySelector(selector);const x=Math.max(0,Math.min(94,baseX+(event.clientX-startX)/rect.width*100));const y=Math.max(0,Math.min(94,baseY+(event.clientY-startY)/rect.height*100));
   el.style.left=x+"%";el.style.top=y+"%";
  },true);
  const finish=()=>{
   if(!active)return;const key=active;active=null;
-  const el=hero.querySelector(key==="title"?".hero-copy h1":key==="description"?".hero-copy p":".hero-buttons");
-  const x=Math.max(0,Math.min(94,parseFloat(el.style.left)||0)),y=Math.max(0,Math.min(94,parseFloat(el.style.top)||0));
+  const selector=key==="title"?".hero-copy h1":key==="description"?".hero-copy p":key==="primaryButton"?".hero-buttons .btn:first-child":".hero-buttons .btn:last-child";
+  const el=hero.querySelector(selector);const x=Math.max(0,Math.min(94,parseFloat(el.style.left)||0)),y=Math.max(0,Math.min(94,parseFloat(el.style.top)||0));
   fuHeroSuppressClick=true;setTimeout(()=>fuHeroSuppressClick=false,250);
   if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FU_HERO_LAYOUT_CHANGE",key:key,x:x,y:y},"*");
  };
  hero.addEventListener("pointerup",finish,true);hero.addEventListener("pointercancel",finish,true);
  hero.addEventListener("click",event=>{if(fuHeroEditMode||fuHeroSuppressClick){event.preventDefault();event.stopPropagation()}},true);
 }
-\nfunction applyFUStorefrontSettings(s={},editMode=false) {
+function applyFUStorefrontSettings(s={},editMode=false) {
   const setText=(selector,value,html=false)=>{if(value===undefined||value===null)return;const el=document.querySelector(selector);if(!el)return;el[html?"innerHTML":"textContent"]=html?escapeHTML(value).replace(/\\n/g,"<br>"):String(value)};
   setText(".announcement",s.announcement);
   setText(".brand-mark",s.brandName);
