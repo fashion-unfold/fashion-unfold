@@ -54,6 +54,7 @@ main{min-height:65vh}.hero{min-height:610px;display:grid;grid-template-columns:1
 @media(max-width:650px){.search-overlay{padding:4vh 10px 15px}.search-panel{max-height:90vh;padding:20px 16px}.search-panel h2{font-size:27px}.search-results-grid{gap:10px}.detail-image-real,.detail-image-empty{min-height:390px}.detail-thumbs{gap:6px}.detail-thumb{height:58px}}
 
 </style>
+<style>.hero-visual.has-admin-image:before,.hero-visual.has-admin-image:after{opacity:0!important}.category-card.has-admin-image .category-art{display:none!important}</style>
 </head>
 <body>
 <div class="announcement">COMPLIMENTARY DELIVERY ON ORDERS ABOVE PKR 10,000 &nbsp;·&nbsp; CASH ON DELIVERY ACROSS PAKISTAN</div>
@@ -455,7 +456,7 @@ function applyFUStorefrontSettings(s={}) {
   setText(".brand-mark",s.brandName);
   setText(".brand-sub",s.brandTagline);
   const nav=document.querySelectorAll(".nav a");
-  [[0,s.navShop],[1,s.navMen],[2,s.navWomen],[3,s.navStory],[4,s.navHome]].forEach(([i,v])=>{if(v!==undefined&&nav[i])nav[i].textContent=String(v)});
+  [[0,s.navShop],[1,s.navMen],[2,s.navWomen],[4,s.newTitle]].forEach(([i,v])=>{if(v!==undefined&&nav[i])nav[i].textContent=String(v)});
   setText(".hero-copy .eyebrow",s.heroEyebrow);
   setText(".hero-copy h1",s.heroTitle,true);
   setText(".hero-copy p",s.heroText);
@@ -486,7 +487,7 @@ function applyFUStorefrontSettings(s={}) {
   const hero=document.querySelector(".hero-visual");
   if(hero){if(heroImage){hero.style.backgroundImage="linear-gradient(#17171322,#17171322),url("+JSON.stringify(heroImage)+")";hero.style.backgroundSize="cover";hero.style.backgroundPosition="center";hero.classList.add("has-admin-image")}else{hero.style.backgroundImage="";hero.classList.remove("has-admin-image")}}
   const categoryKeys=["categoryMenImages","categoryWomenImages","categoryShawlsImages","categorySuitsImages","categoryTraditionalImages","categoryWesternImages"];
-  document.querySelectorAll(".category-card").forEach((card,i)=>{const url=pickImages(s[categoryKeys[i]])[0];if(url)card.style.setProperty("--card-bg",'linear-gradient(0deg,#161713d9,transparent 67%),url('+JSON.stringify(url)+') center/cover');});
+  document.querySelectorAll(".category-card").forEach((card,i)=>{const url=pickImages(s[categoryKeys[i]])[0];if(url){card.classList.add("has-admin-image");card.style.setProperty("--card-bg",'linear-gradient(0deg,#161713d9,transparent 67%),url('+JSON.stringify(url)+') center/cover');}else{card.classList.remove("has-admin-image");card.style.removeProperty("--card-bg");}});
   if(s.footerLine){const bottom=document.querySelector(".footer-bottom span:first-child");if(bottom)bottom.textContent=s.footerLine}
 }
 async function loadFUStorefrontSettings() {
