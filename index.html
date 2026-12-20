@@ -219,7 +219,7 @@ function mapProduct(row) {
     image: mainImage,
     gallery,
     tags,
-    stock: Number(row.stock_quantity || 0),
+    stock: row.in_stock ? 1 : 0,
     createdAt: row.created_at || ""
   };
 }
@@ -612,7 +612,7 @@ function applyPublicCatalog(payload) {
   const activeIds = new Set(products.map(product => String(product.id)));
   cart = cart.filter(item => activeIds.has(String(item.id)));
   try { localStorage.setItem("fu_cart", JSON.stringify(cart)); } catch (_) {}
-  applyFUStorefrontSettings(payload?.settings?.storefront || payload?.settings?.store || {});
+  applyFUStorefrontSettings(payload?.settings || {});
   renderHome();
   if ($("collectionView")?.classList.contains("active")) applyCollectionFilters();
   if ($("searchOverlay")?.classList.contains("show") && $("siteSearchInput")?.value) renderSearchResults($("siteSearchInput").value);
