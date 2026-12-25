@@ -43,7 +43,7 @@ function mapDbProduct(row){
 }
 function buildDbProduct(p){
  const urls=arrayValue(p.images).map(x=>typeof x==='string'?x:x&&x.data).filter(v=>typeof v==='string'&&v.trim());
- const row={product_code:p.code||'',name:p.name||'',description:p.description||'',category:p.type||'',collection:p.style||'',selling_price:Number(p.price||0),original_price:Number(p.originalPrice||0),purchase_cost:Number(p.cost||0),stock_quantity:Number(p.stock||0),main_image:urls[0]||'',gallery_images:urls.slice(1),fabric:p.fabric||'',sizes:arrayValue(p.sizes),colors:arrayValue(p.colors),tags:arrayValue(p.tags),is_featured:Boolean(p.featured),is_new_arrival:Boolean(p.newArrival),is_active:p.status==='Active',gender:p.gender||'',style_type:p.style||'',product_type:p.type||''};
+ const row={product_code:p.code||'',name:p.name||'',description:p.description||'',category:(String(p.gender||'Men').toLowerCase()+'_'+String(p.type||'Shawl').toLowerCase()),collection:p.style||'',selling_price:Number(p.price||0),original_price:Number(p.originalPrice||0),purchase_cost:Number(p.cost||0),stock_quantity:Number(p.stock||0),main_image:urls[0]||'',gallery_images:urls.slice(1),fabric:p.fabric||'',sizes:arrayValue(p.sizes),colors:arrayValue(p.colors),tags:arrayValue(p.tags),is_featured:Boolean(p.featured),is_new_arrival:Boolean(p.newArrival),is_active:p.status==='Active',gender:p.gender||'',style_type:p.style||'',product_type:p.type||''};
  if(p.id)row.id=p.id;
  return row;
 }
