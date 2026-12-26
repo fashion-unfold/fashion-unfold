@@ -20,6 +20,18 @@
 /* Keep native form dropdown menus readable on mobile browsers. */
 #modalBody select{color-scheme:light;background-color:#fffdf8;color:#26231e}
 #modalBody select option{background-color:#fffdf8;color:#26231e}
+
+/* FU custom dropdowns: render options below the field instead of Android's native picker. */
+.fu-select-host{position:relative;width:100%}
+.fu-select-native{position:absolute!important;left:0!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.fu-select-trigger{width:100%;min-height:42px;padding:11px 38px 11px 12px;border:1px solid #dcd5c8;border-radius:4px;background:#fffdf8;color:#24221e;text-align:left;font-size:12px;position:relative}
+.fu-select-trigger:after{content:"";position:absolute;right:14px;top:16px;width:7px;height:7px;border-right:1.5px solid #514b40;border-bottom:1.5px solid #514b40;transform:rotate(45deg);transition:transform .18s}
+.fu-select-trigger[aria-expanded="true"]:after{transform:rotate(225deg);top:19px}
+.fu-select-menu{position:fixed;z-index:99999;background:#fffdf8;border:1px solid #dcd5c8;border-radius:6px;box-shadow:0 12px 28px #17171530;max-height: min(260px,42vh);overflow:auto;opacity:0;transform:translateY(-7px);pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+.fu-select-menu.open{opacity:1;transform:translateY(0);pointer-events:auto}
+.fu-select-option{display:block;width:100%;padding:13px 14px;text-align:left;background:#fffdf8;color:#24221e;font-size:13px;border-bottom:1px solid #eee9df}
+.fu-select-option:last-child{border-bottom:0}
+.fu-select-option[aria-selected="true"]{background:#f1eadb;color:#725827;font-weight:700}
 </style>
 </head>
 <body>
@@ -164,7 +176,34 @@ function filterStore(gender){let list=state.products.filter(p=>p.status==='Activ
 function showCart(){toast(cartCount?`Bag has ${cartCount} item(s) in this preview.`:'Your bag is empty.')}
 function openProduct(id){let p=productById(id);$('modalTitle').textContent=p.name;$('modalBody').innerHTML=`<div class="fieldGrid"><div>${p.images?.[0]?.data?`<img style="max-height:270px;width:100%;object-fit:cover" src="${p.images[0].data}">`:'<div class="productPhoto" style="height:250px"><span class="placeholder">FU</span></div>'}</div><div><p class="tiny">${esc(p.type)} · ${esc(p.gender)} · ${esc(p.style)}</p><h3>${esc(p.name)}</h3><h2>${money(p.price)}</h2><p class="tiny">${esc(p.description)}</p><button class="goldbtn" onclick="cartCount++;closeModal();render();toast('Added to bag.')">ADD TO BAG</button></div></div>`;showModal()}
 function $(id){return document.getElementById(id)}
-function showModal(){$('modal').classList.add('show')}function closeModal(){$('modal').classList.remove('show')}
+function enhanceModalSelects(){
+ document.querySelectorAll('#modalBody select:not([data-fu-enhanced])').forEach(sel=>{
+  sel.dataset.fuEnhanced='1';
+  const host=document.createElement('div');host.className='fu-select-host';
+  sel.parentNode.insertBefore(host,sel);host.appendChild(sel);sel.classList.add('fu-select-native');
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='fu-select-trigger';trigger.textContent=sel.selectedOptions[0]?.textContent||'Select';
+  trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');host.appendChild(trigger);
+  let menu=null;
+  const close=()=>{if(menu){menu.remove();menu=null}trigger.setAttribute('aria-expanded','false')};
+  const open=()=>{
+   document.querySelectorAll('.fu-select-menu').forEach(x=>x.remove());
+   menu=document.createElement('div');menu.className='fu-select-menu';menu.setAttribute('role','listbox');
+   [...sel.options].forEach((opt,index)=>{
+    const item=document.createElement('button');item.type='button';item.className='fu-select-option';item.textContent=opt.textContent;item.setAttribute('role','option');item.setAttribute('aria-selected',String(opt.selected));
+    item.addEventListener('click',()=>{sel.selectedIndex=index;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));trigger.textContent=opt.textContent;close()});
+    menu.appendChild(item);
+   });
+   document.body.appendChild(menu);
+   const r=trigger.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(r.left,innerWidth-r.width-8))+'px';menu.style.width=Math.min(r.width,innerWidth-16)+'px';menu.style.top=Math.min(r.bottom+5,innerHeight- Math.min(menu.scrollHeight,innerHeight*.42)-8)+'px';
+   trigger.setAttribute('aria-expanded','true');requestAnimationFrame(()=>menu?.classList.add('open'));
+  };
+  trigger.addEventListener('click',()=>menu?close():open());
+  sel.addEventListener('change',()=>{trigger.textContent=sel.selectedOptions[0]?.textContent||'Select'});
+  document.addEventListener('click',e=>{if(menu&&!host.contains(e.target)&&!menu.contains(e.target))close()});
+  document.getElementById('modal')?.addEventListener('scroll',close,{passive:true});
+ });
+}
+function showModal(){enhanceModalSelects();$('modal').classList.add('show')}function closeModal(){document.querySelectorAll('.fu-select-menu').forEach(x=>x.remove());$('modal').classList.remove('show')}
 function renderStore(){document.getElementById('app').innerHTML=`<div class="customerFullShell"><div class="customerPreviewToolbar"><strong>FU CUSTOMER SITE PREVIEW</strong><span>Live FU storefront · Connected</span><div><button class="linebtn" onclick="returnToAdmin()">← Advanced Admin</button><button class="goldbtn" onclick="returnToStoreEditor()">Edit Store</button></div></div><iframe class="customerFullFrame" id="customerFullFrame" title="FU customer website preview"></iframe></div>`;mountCustomerPreview('customerFullFrame')}
 function customerProductRows(){return state.products.filter(p=>p.status==='Active').map(p=>({id:String(p.id),product_code:p.code||'',name:p.name||'',description:p.description||'',category:p.type||'',collection:p.style||'',selling_price:Number(p.price||0),original_price:Number(p.originalPrice||p.old||0),purchase_cost:Number(p.cost||0),stock_quantity:Number(p.stock||0),main_image:p.images?.[0]?.data||'',gallery_images:(p.images||[]).map(x=>x?.data).filter(Boolean),fabric:p.fabric||'',sizes:p.sizes||[],colors:p.colors||[],tags:p.tags||[],is_featured:Boolean(p.featured),is_new_arrival:Boolean(p.newArrival),is_active:p.status==='Active',created_at:p.createdAt||new Date().toISOString(),gender:p.gender||'',style_type:p.style||'',product_type:p.type||''}))}
 function customerStoreOverrides(){let changes={};Object.keys(state.store||{}).forEach(k=>{if(JSON.stringify(state.store[k])!==JSON.stringify(defaults.store[k]))changes[k]=state.store[k]});return changes}
