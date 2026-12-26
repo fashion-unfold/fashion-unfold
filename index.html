@@ -368,14 +368,14 @@ function setFilter(kind, value, button) {
 }
 function matchesCollection(product) {
   let ok = true;
-  if (currentCollection === "Men" || currentCollection === "Women") ok = product.gender === currentCollection;
+  if (currentCollection === "Men" || currentCollection === "Women") ok = product.gender === currentCollection || product.gender === "Both";
   else if (currentCollection === "Traditional" || currentCollection === "Western") ok = product.style === currentCollection;
   else if (currentCollection === "Shawls") ok = product.type === "Shawl";
   else if (currentCollection === "Suits") ok = product.type === "Suit";
   else if (currentCollection === "New Arrivals") ok = product.new;
   else if (currentCollection === "Best Picks") ok = product.best;
   if (!ok) return false;
-  if (filters.gender !== "All" && product.gender !== filters.gender) return false;
+  if (filters.gender !== "All" && product.gender !== filters.gender && product.gender !== "Both") return false;
   if (filters.style !== "All" && product.style !== filters.style) return false;
   if (filters.type !== "All" && product.type !== filters.type) return false;
   return true;
